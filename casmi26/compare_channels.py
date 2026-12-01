@@ -68,11 +68,11 @@ def main(sub_path, labels, oof, pcch, out=None):
     L = pd.read_csv(labels)
     tkey = dict(zip(L.molecule_id, L.key if 'key' in L else L.ik14))
     S = pd.read_csv(sub_path, dtype=str, keep_default_na=False)
-    stack = {m: [key(s) for s in str(x).split(';') if s] for m, x in zip(S.molecule_id, S.smiles)}
     O = pd.read_parquet(oof)
     O = O[O.gid.str.startswith(pcch + '|')]
     O = O.sort_values(['molecule_id', 'oof'], ascending=[True, False]).groupby('molecule_id').head(60)
     warm([x for v in S.smiles for x in str(v).split(';')] + list(O.smiles))
+    stack = {m: [key(s) for s in str(x).split(';') if s] for m, x in zip(S.molecule_id, S.smiles)}
     ch, margin = {}, {}
     for m, g in O.groupby('molecule_id'):
         g = g.sort_values('oof', ascending=False).head(60)
