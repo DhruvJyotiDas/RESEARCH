@@ -59,7 +59,7 @@ if cfg.get('channel_model'):
         import traceback; traceback.print_exc(); C = None
         if cfg.get('require_channel'):
             raise
-if cfg.get('rule') == 'keep1_interleave':
+if cfg.get('rule') in ('keep1_interleave', 'promote_il'):
     # validated rule (compare_channels.py): stack rank 1 frozen, then channel #1, stack #2, channel #2, ... deduplicated
     # by the metric identity (tautomer-canonical InChIKey14); no learned merger involved.
     from multiprocessing import Pool
@@ -70,6 +70,9 @@ if cfg.get('rule') == 'keep1_interleave':
         raise SystemExit('rule mode needs channel candidates')
     C = C.sort_values(['molecule_id', 'ch_score'], ascending=[True, False]).groupby('molecule_id').head(int(cfg.get('ch_top', 40)))
     chl = {m: list(g.smiles) for m, g in C.groupby('molecule_id')}
+    # margin = raw channel score #1 - #2 (before dedup), exactly as compare_channels.py computes it on OOF scores
+    chm = {m: (float(g.ch_score.iloc[0] - g.ch_score.iloc[1]) if len(g) > 1 else 9.0) for m, g in C.groupby('molecule_id')}
+    thr = cfg.get('promote_margin') if cfg['rule'] == 'promote_il' else None
     todo = sorted({s for t in sub.smiles for s in t.split(';') if s} | set(C.smiles))
     with Pool(max(1, min(4, os.cpu_count() or 1)), initializer=RDLogger.DisableLog, initargs=('rdApp.*',)) as pool:
         K = dict(zip(todo, pool.imap(metric_key, todo, chunksize=64)))
@@ -84,20 +87,23 @@ if cfg.get('rule') == 'keep1_interleave':
             if len(o) == n:
                 break
         return o
-    out, changed, changed1, added = [], 0, 0, 0
+    out, changed, changed1, added, promoted = [], 0, 0, 0, 0
     for mid, text in zip(sub.molecule_id, sub.smiles):
         old = [s for s in text.split(';') if s]
         a25, c25 = dd(old), dd(chl.get(mid, []))
         if not a25 or not c25:
             out.append(text); continue
-        new = dd(a25[:1] + [x for p in zip(c25, a25[1:]) for x in p] + c25 + a25)
+        inter = a25[:1] + [x for p in zip(c25, a25[1:]) for x in p] + c25 + a25
+        if thr is not None and chm.get(mid, 0) > thr:
+            inter = c25[:1] + inter; promoted += 1
+        new = dd(inter)
         new = [s for s in new if Chem.MolFromSmiles(s) is not None][:25]
         changed += new != old[:25]; changed1 += new[0] != old[0]; added += len(set(new) - set(old))
         out.append(';'.join(new))
     pd.DataFrame(dict(molecule_id=sub.molecule_id, smiles=out)).to_csv(out_path, index=False)
-    json.dump(dict(rule='keep1_interleave', changed=int(changed), changed_top1=int(changed1), added=int(added),
+    json.dump(dict(rule=cfg['rule'], promote_margin=thr, promoted=int(promoted), changed=int(changed), changed_top1=int(changed1), added=int(added),
                    seconds=round(time.time() - t0)), open(out_path + '.json', 'w'))
-    print('MERGER rule done: lists changed', changed, 'rank-1 changed', changed1, round(time.time() - t0), 's', flush=True)
+    print('MERGER rule done: promoted', promoted, 'lists changed', changed, 'rank-1 changed', changed1, round(time.time() - t0), 's', flush=True)
     sys.exit(0)
 D = build_features(root, te, train_keys, prior, analog_index=idx, channel=C, ch_top=int(cfg.get('ch_top', 10)))
 D['abs_ppm'] = D.ppm.abs()
@@ -189,7 +195,8 @@ def main():
     ap.add_argument('--margin', type=float, default=None); ap.add_argument('--alpha', type=float, default=None)
     ap.add_argument('--keep1', action='store_true'); ap.add_argument('--lib_keep', type=float, default=9.0)
     ap.add_argument('--channel_model', default=None); ap.add_argument('--ch_top', type=int, default=10)
-    ap.add_argument('--rule', default=None, choices=[None, 'keep1_interleave'])
+    ap.add_argument('--rule', default=None, choices=[None, 'keep1_interleave', 'promote_il'])
+    ap.add_argument('--promote_margin', type=float, default=1.0)
     a = ap.parse_args()
     cfg = json.load(open(a.model))
     if a.alpha is not None:
@@ -197,7 +204,7 @@ def main():
     cfg.update(margin=a.margin, keep1=a.keep1, lib_keep=a.lib_keep, ch_top=a.ch_top)
     if a.rule:
         assert a.channel_model, '--rule needs --channel_model'
-        cfg.update(rule=a.rule, require_channel=True, model='', feats=[])
+        cfg.update(rule=a.rule, require_channel=True, model='', feats=[], promote_margin=a.promote_margin)
     if a.channel_model:
         cfg['channel_model'] = open(a.channel_model).read()
     sources = {n: open(os.path.join(HERE, n)).read() for n in ['analog.py', 'features.py', 'libbuild.py', 'channel.py', 'formula_expl.py']}

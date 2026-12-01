@@ -12,6 +12,7 @@ Rules:
   keep1_ch@k       stack rank 1 frozen, channel top-1 inserted at rank k (if not already above), rest stack order
   promote_agree    channel top-1 to rank 1 only when it also appears in the stack's top-m (agreement), else stack
   promote_margin   channel top-1 to rank 1 when its OOF margin over channel #2 exceeds t, else keep1_ch@2
+  promote_il       channel top-1 to rank 1 when its OOF margin exceeds t, rest (and the else branch) keep1_interleave
 """
 import os
 import pickle
@@ -98,6 +99,9 @@ def main(sub_path, labels, oof, pcch, out=None):
         for th in (0.5, 1.0, 2.0):
             ok = c1 is not None and margin.get(m, 0) > th
             r[f'promote_margin{th}'] = rr(([c1] + a25) if ok else (a25[:1] + ([c1] if c1 else []) + a25[1:]), t)
+        for th in (0.5, 0.75, 1.0, 1.5):
+            ok = c1 is not None and margin.get(m, 0) > th
+            r[f'promote_il{th}'] = rr(([c1] + inter) if ok else inter, t)
         rows.append(r)
     R = pd.DataFrame(rows)
     n = len(R)

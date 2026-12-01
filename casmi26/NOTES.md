@@ -88,3 +88,23 @@ ranks/scores) give, relative to keep1_interleave:
 On the final-stack set (v3) every variant is within +-0.003 of interleave, i.e. about 2 rank-1 flips of 352: noise.
 The v1 gains come from reordering a weaker (0.465-stage) stack and do not apply to the submitted stack. Verdict: the
 learned merger adds nothing over the interleave on a final-stack list; v3->v2 is the last check before dropping it.
+
+### Pseudo v2 (293 mol, synthetic-heavy) + promote-then-interleave rule
+The v2 kernel ended in ERROR on Kaggle; only the 0.465-stage `baseline_submission.csv` exists (same failure as v1), so
+v2 is a third *0.465-stage* set, not the final-stack transfer set that was planned. Stack MRR 0.0856, hit25 0.164.
+
+New rule `promote_il{t}`: channel top-1 moved to rank 1 when its OOF margin over channel #2 exceeds t, the rest (and
+every other molecule) is keep1_interleave. Delta vs stack (rank-1 gained/lost):
+
+| rule | v1 (420) | v3 final (352) | v2 (293) |
+|---|---|---|---|
+| keep1_interleave (submitted, 59215342) | +0.0118 | +0.0094 | +0.0075 |
+| promote_margin1.0 (else keep1_ch@2) | +0.0109 (+5/-3) | +0.0170 (+6/-1) | +0.0114 (+3/-0) |
+| promote_il0.75 | +0.0142 (+7/-5) | +0.0222 (+10/-1) | +0.0160 (+5/-0) |
+| **promote_il1.0** | +0.0142 (+5/-3) | +0.0165 (+6/-1) | +0.0126 (+3/-0) |
+| promote_il1.5 | +0.0142 (+2/-0) | +0.0109 (+1/-0) | +0.0109 (+2/-0) |
+
+t=1.0 is the threshold frozen from v1 before v3/v2 were seen, and it beats the interleave on all three sets
+(+0.0024 / +0.0071 / +0.0051). 0.75 looks better but was picked after seeing all three sets. Fraction of molecules with
+OOF margin > 1.0: v1 15.5%, v3 25.5%, v2 10.0%. The full channel model uses the same params and the median CV iteration
+count, so its margin scale should match OOF. Kernel builder: `make_merger_kernel.py ... --rule promote_il --promote_margin 1.0`.
