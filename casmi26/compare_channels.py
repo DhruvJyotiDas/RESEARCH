@@ -107,8 +107,8 @@ def main(sub_path, labels, oof, pcch, out=None):
     print(f'molecules {n} | stack top1 {(R.a_rank == 1).mean():.3f} hit25 {R.a_rank.between(1, 25).mean():.3f} '
           f'| channel top1 {(R.c_rank == 1).mean():.3f} hit25 {R.c_rank.between(1, 25).mean():.3f}')
     for c in rules:
-        d = R[c] - R.stack
-        gained = int(((R[c] == 1) & (R.stack < 1)).sum()); lost = int(((R.stack == 1) & (R[c] < 1)).sum())
+        d = R[c] - R['stack']
+        gained = int(((R[c] == 1) & (R['stack'] < 1)).sum()); lost = int(((R['stack'] == 1) & (R[c] < 1)).sum())
         print(f'{c:20s} MRR {R[c].mean():.4f}  delta {d.mean():+.4f}  rank1 +{gained}/-{lost}')
     miss = R[~R.a_rank.between(1, 25)]
     print(f'\nstack misses all 25: {len(miss)} | channel top1 {(miss.c_rank == 1).sum()} top3 '
