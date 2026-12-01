@@ -14,6 +14,7 @@ Rules:
   promote_margin   channel top-1 to rank 1 when its OOF margin over channel #2 exceeds t, else keep1_ch@2
 """
 import os
+import pickle
 import sys
 
 import numpy as np
@@ -24,7 +25,8 @@ from multiprocessing import Pool
 
 from analyze_pseudo import key as _key
 
-K = {}
+CACHE = os.environ.get('KEY_CACHE', '/home/user/data/metric_keys.pkl')
+K = pickle.load(open(CACHE, 'rb')) if os.path.exists(CACHE) else {}
 
 
 def key(s):
@@ -36,7 +38,9 @@ def warm(smiles, procs=4):
     with Pool(procs) as pool:
         for x, k in zip(todo, pool.imap(_key, todo, chunksize=64)):
             K[x] = k
-    print('keys computed', len(todo), flush=True)
+    print('keys computed', len(todo), 'cached', len(K), flush=True)
+    if todo:
+        pickle.dump(K, open(CACHE + '.tmp', 'wb')); os.replace(CACHE + '.tmp', CACHE)
 
 
 def dedup(keys, n=25):
@@ -82,7 +86,7 @@ def main(sub_path, labels, oof, pcch, out=None):
         c1 = c25[0] if c25 else None
         r = dict(molecule_id=m, in_pool=bool(L.set_index('molecule_id').in_pool.get(m, False)) if 'in_pool' in L else np.nan,
                  a_rank=rank_of(a, t), c_rank=rank_of(c, t), a_n=len(a25), c_margin=margin.get(m, np.nan),
-                 c1_in_a=rank_of(a, c1) if c1 else 0, agree1=bool(a25 and c1 and a25[0] == c1))
+                 c1=c1, c1_in_a=rank_of(a, c1) if c1 else 0, agree1=bool(a25 and c1 and a25[0] == c1))
         r['stack'] = rr(a, t); r['channel'] = rr(c, t); r['oracle_best'] = max(r['stack'], r['channel'])
         inter = a25[:1] + [x for p in zip(c25, a25[1:]) for x in p] + c25 + a25
         r['keep1_interleave'] = rr(inter, t)
@@ -98,6 +102,8 @@ def main(sub_path, labels, oof, pcch, out=None):
     R = pd.DataFrame(rows)
     n = len(R)
     rules = [c for c in R.columns if c in ('stack', 'channel', 'oracle_best') or c.startswith(('keep1', 'promote'))]
+    print(f'molecules evaluated {n} (labels {len(tkey)}, with stack list {sum(m in stack for m in tkey)}, '
+          f'with channel list {sum(m in ch for m in tkey)})')
     print(f'molecules {n} | stack top1 {(R.a_rank == 1).mean():.3f} hit25 {R.a_rank.between(1, 25).mean():.3f} '
           f'| channel top1 {(R.c_rank == 1).mean():.3f} hit25 {R.c_rank.between(1, 25).mean():.3f}')
     for c in rules:
@@ -113,6 +119,18 @@ def main(sub_path, labels, oof, pcch, out=None):
     for lo, hi in [(0, 0.5), (0.5, 1), (1, 2), (2, 99)]:
         s = dis[(dis.c_margin >= lo) & (dis.c_margin < hi)]
         print(f'  channel margin [{lo},{hi}): n={len(s):3d} stack right {(s.a_rank == 1).sum():3d} channel right {(s.c_rank == 1).sum():3d}')
+    # paired swap test (ranks 3-25 identical): on each rank-1 disagreement, list A = [stack1, ch1, ...], list B = [ch1,
+    # stack1, ...]; promotion gains +0.5 when ch1 is the truth, -0.5 when stack1 is, 0 otherwise.
+    D = R[(R.a_n > 0) & R.c1.notna() & ~R.agree1].copy()
+    D['pos'] = pd.cut(D.c1_in_a.replace(0, 999), [1, 5, 25, 10 ** 4], labels=['stack2-5', 'stack6-25', 'absent'])
+    D['band'] = pd.cut(D.c_margin, [-1, 0.25, 0.5, 1, 2, 99], labels=['<.25', '.25-.5', '.5-1', '1-2', '>2'])
+    D['ch_win'] = D.c_rank == 1; D['st_win'] = D.a_rank == 1
+    print(f'\nswap test (n={len(R)} molecules, paired delta per group = 0.5*(ch wins - stack wins)/n):')
+    for by in ('band', 'pos', ['pos', 'band']):
+        T = D.groupby(by, observed=True).agg(n=('ch_win', 'size'), ch_wins=('ch_win', 'sum'), stack_wins=('st_win', 'sum'))
+        T['neither'] = T.n - T.ch_wins - T.stack_wins
+        T['dMRR'] = (0.5 * (T.ch_wins - T.stack_wins) / len(R)).round(4)
+        print(T.to_string(), '\n')
     if 'in_pool' in R and R.in_pool.notna().any():
         print('\nby in_pool:'); print(R.groupby('in_pool')[['stack', 'channel', 'oracle_best', 'keep1_interleave']].mean().round(4))
     if out:
