@@ -54,6 +54,19 @@ Swap test: low-margin overrides lose (v3 <0.25: ch 11 vs stack 29); stack rankin
 Submitted kernel dhruvjyoti/casmi26-base0500-pcch-interleave (rule mode, ch_top 60); local end-to-end on v3 0.7473 ->
 0.7557, 581 s.
 
+## Learned union merger (merger_cv.py, 2026-12-01)
+LambdaRank over stack top-25 U channel top-60 (stack rank, channel OOF score/gap/z, agreement, channel evidence).
+| MRR@25 | stack | interleave | learned | learned keep1 |
+|---|---|---|---|---|
+| cv5 v1 | 0.4173 | 0.4287 | 0.4496 | 0.4348 |
+| cv5 v3 | 0.7473 | 0.7567 | 0.7643 | 0.7577 |
+| v1->v3 | 0.7473 | 0.7567 | 0.6596 | 0.7545 |
+| v3->v1 | 0.4173 | 0.4287 | 0.4342 | 0.4279 |
+Pooled CV looks good but transfer v1->v3 collapses (-0.09): v1's stack is the 0.465 stage, so "stack rank" means
+something else there, and v1 is synthetic-heavy. Not submittable until it transfers to an unseen final-stack set:
+pseudo v2 pushed 2026-12-01 17:10 for a v3->v2 test. Top features: stack rank, channel score (scale-dependent: OOF vs
+full model on Kaggle).
+
 ## Next
 1. pseudo v1/v3 outputs -> `analyze_pseudo.py` (stage ranks) -> `prep_merger_data.py` (OOF channel scores) ->
    `train_merger.py` -> stack vs merged OOF MRR, by in_pool and class.
