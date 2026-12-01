@@ -71,3 +71,20 @@ full model on Kaggle).
 1. pseudo v1/v3 outputs -> `analyze_pseudo.py` (stage ranks) -> `prep_merger_data.py` (OOF channel scores) ->
    `train_merger.py` -> stack vs merged OOF MRR, by in_pool and class.
 2. If merged > stack by a margin that survives CV: build merger kernel (`--channel_model`), submit, compare with 0.500.
+
+### Learned merger robustness (merger_robust.py, cross-set transfer only)
+The v1->v3 collapse (0.6596) was over-fitting, not a feature bug: at 100 iterations the full feature set transfers at
+0.7596 (+0.0029 over interleave); at 300 iterations it drops to 0.7022. Constrained variants (num_leaves 7, monotone on
+ranks/scores) give, relative to keep1_interleave:
+
+| variant | v1->v3 | v3->v1 |
+|---|---|---|
+| full, 100 it | +0.0029 | +0.0062 |
+| rank+score mono, 100 it | +0.0020 | +0.0089 |
+| ranks only mono, 100 it | +0.0009 | +0.0119 |
+| ranks+gap mono, 300 it | +0.0004 | +0.0136 |
+| any variant, keep stack rank 1 | -0.0015..+0.0018 | -0.0014..+0.0018 |
+
+On the final-stack set (v3) every variant is within +-0.003 of interleave, i.e. about 2 rank-1 flips of 352: noise.
+The v1 gains come from reordering a weaker (0.465-stage) stack and do not apply to the submitted stack. Verdict: the
+learned merger adds nothing over the interleave on a final-stack list; v3->v2 is the last check before dropping it.
