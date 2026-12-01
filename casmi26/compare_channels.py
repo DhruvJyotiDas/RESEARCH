@@ -20,7 +20,23 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from analyze_pseudo import key
+from multiprocessing import Pool
+
+from analyze_pseudo import key as _key
+
+K = {}
+
+
+def key(s):
+    return K[s] if s in K else _key(s)
+
+
+def warm(smiles, procs=4):
+    todo = sorted({x for x in smiles if x and x not in K})
+    with Pool(procs) as pool:
+        for x, k in zip(todo, pool.imap(_key, todo, chunksize=64)):
+            K[x] = k
+    print('keys computed', len(todo), flush=True)
 
 
 def dedup(keys, n=25):
@@ -51,6 +67,8 @@ def main(sub_path, labels, oof, pcch, out=None):
     stack = {m: [key(s) for s in str(x).split(';') if s] for m, x in zip(S.molecule_id, S.smiles)}
     O = pd.read_parquet(oof)
     O = O[O.gid.str.startswith(pcch + '|')]
+    O = O.sort_values(['molecule_id', 'oof'], ascending=[True, False]).groupby('molecule_id').head(60)
+    warm([x for v in S.smiles for x in str(v).split(';')] + list(O.smiles))
     ch, margin = {}, {}
     for m, g in O.groupby('molecule_id'):
         g = g.sort_values('oof', ascending=False).head(60)
