@@ -33,6 +33,27 @@ Runs after the stack: features for stack candidates + channel top-K, LightGBM la
 z(-log final rank) + alpha * z(model), top-25 over the union, optional leader-keep margin. Validated locally end to end
 (531 s on 400 molecules incl. ~140 s library build, peak RSS 5.2 GB). Waiting for pseudo v1/v3 stack outputs to train.
 
+## Leaderboard probes (2026-11-22)
+base0500 repro 0.500 | shuffled top-25 0.093 (Hit@25 ~0.61) | rank-1 only 0.456.
+
+## Stack vs channel (compare_channels.py, OOF channel scores, 2026-12-01)
+v1 = 0.465-stage stack (the v1 kernel died in a later final pass: "Engine 2 did not cover all active molecules"),
+v3 = final stack. Coverage of truth in the PubChem window: v1 259/420 = 61.7% (147 out of window, 14 empty windows),
+v3 88.4%; 144/147 v1 out-of-window truths are absent from the 106M tier at any mass (mostly BMDMS-NP / GNPS alkylamine
+synthetics); the COCONUT/LOTUS pool holds 4 of them.
+
+| MRR@25 | v1 (420) | v3 (352) |
+|---|---|---|
+| stack | 0.4169 | 0.7473 |
+| channel | 0.3665 | 0.6700 |
+| per-molecule oracle | 0.4871 | 0.8066 |
+| keep1_interleave (frozen on v1) | +0.0118 | +0.0094 |
+| promote ch#1 if OOF margin >= 1 | +0.0109 (+5/-3) | +0.0170 (+6/-1) (post hoc, small n) |
+Swap test: low-margin overrides lose (v3 <0.25: ch 11 vs stack 29); stack ranking ch#1 at 6-25 means the stack is right
+(v1 11:1). Channel top-3 on stack misses: 16/178 (v1), 5/52 (v3).
+Submitted kernel dhruvjyoti/casmi26-base0500-pcch-interleave (rule mode, ch_top 60); local end-to-end on v3 0.7473 ->
+0.7557, 581 s.
+
 ## Next
 1. pseudo v1/v3 outputs -> `analyze_pseudo.py` (stage ranks) -> `prep_merger_data.py` (OOF channel scores) ->
    `train_merger.py` -> stack vs merged OOF MRR, by in_pool and class.

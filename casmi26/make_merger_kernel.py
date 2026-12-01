@@ -140,8 +140,10 @@ print('MERGER done: lists changed', changed, 'rank-1 changed', changed1, round(t
 CELL = r'''# ===== Learned final merger (dhruvjyoti): pipeline evidence + analog propagation + PubChem priors =====
 import json as _mg_json, os as _mg_os, subprocess as _mg_sp, sys as _mg_sys, time as _mg_time, glob as _mg_glob, shutil as _mg_sh
 from pathlib import Path as _MgPath
-_MG_SOURCES = %(sources)s
-_MG_MODEL = %(model)s
+import base64 as _mg_b64, zlib as _mg_zlib
+_mg_unz = lambda b: _mg_zlib.decompress(_mg_b64.b64decode(b)).decode()
+_MG_SOURCES = {k: _mg_unz(v) for k, v in %(sources)s.items()}
+_MG_MODEL = _mg_unz(%(model)s)
 def _mg_run():
     root = _MgPath('/kaggle/working'); code = root / 'merger_code'; code.mkdir(exist_ok=True)
     for n, t in _MG_SOURCES.items():
@@ -200,7 +202,9 @@ def main():
         cfg['channel_model'] = open(a.channel_model).read()
     sources = {n: open(os.path.join(HERE, n)).read() for n in ['analog.py', 'features.py', 'libbuild.py', 'channel.py', 'formula_expl.py']}
     sources['merger_runner.py'] = RUNNER
-    cell = CELL % dict(sources=repr(sources), model=repr(json.dumps(cfg)))
+    import base64, zlib
+    z = lambda t: base64.b64encode(zlib.compress(t.encode(), 9)).decode()
+    cell = CELL % dict(sources=repr({k: z(v) for k, v in sources.items()}), model=repr(z(json.dumps(cfg))))
     compile(cell, 'merger_cell', 'exec'); compile(RUNNER, 'runner', 'exec')
     nb = json.load(open(a.base))
     DROP = ('# ── Figure: what this notebook adds', '# The field as the Code tab showed it', '# What each layer did in this run')
@@ -216,7 +220,7 @@ def main():
     json.dump(meta, open(os.path.join(a.out_dir, 'kernel-metadata.json'), 'w'), indent=1)
     size = os.path.getsize(os.path.join(a.out_dir, name + '.ipynb'))
     print('written', a.out_dir, 'notebook bytes', size)
-    assert size < 1_000_000, 'notebook exceeds the 1 MB source limit'
+    assert size < 1_200_000, 'notebook larger than any pushed so far (base 1.04 MB pushed fine)'
 
 
 if __name__ == '__main__':
