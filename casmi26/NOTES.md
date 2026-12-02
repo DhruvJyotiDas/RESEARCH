@@ -108,3 +108,15 @@ t=1.0 is the threshold frozen from v1 before v3/v2 were seen, and it beats the i
 (+0.0024 / +0.0071 / +0.0051). 0.75 looks better but was picked after seeing all three sets. Fraction of molecules with
 OOF margin > 1.0: v1 15.5%, v3 25.5%, v2 10.0%. The full channel model uses the same params and the median CV iteration
 count, so its margin scale should match OOF. Kernel builder: `make_merger_kernel.py ... --rule promote_il --promote_margin 1.0`.
+
+### LB result: keep1_interleave = 0.491 (submission 59215342) — offline gain did not transfer
+Public 0.491 vs 0.500 baseline (-0.009), with rank 1 unchanged on all 400 molecules, so the whole loss is in ranks 2-25.
+Offline predicted +0.0075..+0.0118 on three pseudo-tests. Decomposition from the LB probes: top-1 0.456 so ranks 2-25 of
+the stack are worth 0.044; interleaving pushes stack #k to slot 2k-1, which alone would cost ~0.015-0.02 if the channel
+contributed nothing. So the channel recovered only ~0.006-0.01 on the hidden set, far less than on the pseudo-tests:
+the pseudo-tests over-state channel value (likely: their molecules are PubChem-indexed/train-adjacent, while the hidden
+set's truth is less often in the +-10 ppm PubChem window or ranked high by the channel).
+
+Submitted next as a probe: promote_il1.0 kernel (ref 59235727). On the public test 117/400 molecules (29%) were promoted
+(pseudo sets: 10-25%). score(59235727) - 0.491 measures the rank-1 promotion effect on the hidden set directly; if it is
+positive, a stack-order + promotion-only kernel (no interleave) is expected at ~0.500 + that delta.
