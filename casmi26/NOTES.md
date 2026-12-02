@@ -120,3 +120,12 @@ set's truth is less often in the +-10 ppm PubChem window or ranked high by the c
 Submitted next as a probe: promote_il1.0 kernel (ref 59235727). On the public test 117/400 molecules (29%) were promoted
 (pseudo sets: 10-25%). score(59235727) - 0.491 measures the rank-1 promotion effect on the hidden set directly; if it is
 positive, a stack-order + promotion-only kernel (no interleave) is expected at ~0.500 + that delta.
+
+### Distribution shift: promoted picks on the public test are all outside the stack's top-25
+promote_only kernel (dhruvjyoti/casmi26-base0500-pcch-promote-only) completed: 117/400 promoted, and keyed against the
+stack lists, **all 117 promoted channel #1s are absent from the stack's top-25**. Offline, margin>1 disagreements were
+rare and mostly inside the stack list: v1 28/420 (7 absent), v3 11/352 (3 absent), v2 18/293 (6 absent); the "absent"
+group totals 16 molecules (1.5%) with 3 channel wins / 0 stack wins. On the public test that group is 29% of molecules.
+The pseudo-tests do not represent the hidden set for the channel: on the hidden set it is confidently proposing
+structures the stack never considers, consistent with the interleave losing 0.009. Expect 59235727 below 0.491; do not
+submit promote_only unless 59235727 > 0.491.
