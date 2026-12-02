@@ -22,6 +22,7 @@ from sklearn.linear_model import LogisticRegression
 
 RDLogger.DisableLog('rdApp.*')
 rng = np.random.default_rng(0)
+RIVAL = 'random'
 PROTON, HM = 1.007276, 1.007825
 TOL = 0.01
 
@@ -121,9 +122,18 @@ def main(n_pairs=1500):
     forms = list(grp.index); rng.shuffle(forms)
     spec = {(k, ce): g for (k, ce), g in t.groupby(['inchikey14', 'ce'])}
     trip = []
+    from rdkit.Chem import AllChem, DataStructs
+    def fp(k):
+        return AllChem.GetMorganFingerprintAsBitVect(Chem.MolFromSmiles(smi[k]), 2, 2048)
     for f in forms:
         ks = list(grp[f]); rng.shuffle(ks)
-        a, b, c = ks[:3]
+        a = ks[0]
+        if RIVAL == 'nearest':
+            fa = fp(a); others = ks[1:40]
+            sims = [DataStructs.TanimotoSimilarity(fa, fp(k)) for k in others]
+            b = others[int(np.argmax(sims))]; c = [k for k in others if k != b][0]
+        else:
+            b, c = ks[1], ks[2]
         ce = 20.0 if rng.random() < 0.5 else 40.0
         if (a, ce) in spec and (c, ce) in spec:
             trip.append((a, b, c, ce))
@@ -157,14 +167,20 @@ def main(n_pairs=1500):
         X.append(np.c_[F, np.full(len(F), ce / 40), F[:, 3] * ce / 40]); y.append(obs)
     X, y = np.vstack(X), np.concatenate(y)
     clf = LogisticRegression(max_iter=2000, C=1.0).fit(X, y)
-    print('calibration rows', len(y), 'observed rate', round(y.mean(), 4), flush=True)
+    # background: chance that a candidate ion matches a peak of an unrelated same-formula spectrum
+    yb = []
+    for a, _, c, ce in cal:
+        mz, _ = q(c, ce)
+        yb.append(match(frag[a][0], mz)[0])
+    bg = float(np.concatenate(yb).mean())
+    print('calibration rows', len(y), 'observed rate', round(y.mean(), 4), 'background rate', round(bg, 4), flush=True)
 
     def scores(k, ce, mz, it):
         ions, F = frag[k]
         obs, pex = match(ions, mz)
         cov = float(it[pex].sum() / it.sum()) if it.sum() > 0 else 0.0
         p = clf.predict_proba(np.c_[F, np.full(len(F), ce / 40), F[:, 3] * ce / 40])[:, 1].clip(1e-4, 1 - 1e-4)
-        llr = float(np.where(obs, np.log(p), np.log(1 - p)).sum())
+        llr = float(np.where(obs, np.log(p / bg), np.log((1 - p) / (1 - bg))).sum())
         # unexplained observed peaks: penalise with a constant miss rate, same for every candidate
         return cov, llr
 
@@ -180,4 +196,5 @@ def main(n_pairs=1500):
 
 
 if __name__ == '__main__':
+    RIVAL = sys.argv[2] if len(sys.argv) > 2 else 'random'
     main(int(sys.argv[1]) if len(sys.argv) > 1 else 1500)
