@@ -163,3 +163,14 @@ Bond-cleavage fragment coverage carries strong, spectrum-specific isomer signal 
 simple logistic occurrence calibration adds nothing over raw coverage. Caveats: drug-like chemistry; rivals are not
 one-edit isomers; V66AG already contains a <=2-bond-cleavage scorer (frag_rescore/parallax), so the deciding test is
 coverage vs V66AG's own evidence on its actual rank-1..5 finalists (needs the pseudo port).
+
+### V66AG pseudo-test port (make_pseudo_v66.py), runs pushed 2026-12-02
+Setup cell: copy pseudo test/sample to /tmp/pcomp, write train.parquet minus spectra of excluded inchikey14 (P3: 56,783
+spectra of 250 structures dropped), sitecustomize redirect for pandas/pyarrow reads (inherited by subprocesses; verified
+locally in- and out-of-process), COMP rebound after the session cell, apex-extlib refs of excluded structures dropped.
+Structures remain in candidate databases. Weight exposure not removed (FPNet/scorers trained on full train; MIST on MSG).
+Runs: dhruvjyoti/casmi26-v66-pseudo-p3 (250 np-examples, held-out panel), dhruvjyoti/casmi26-v66-pseudo-v1 (dev).
+v3 kernel built, queued for a free slot.
+Experiment-2 assets: V66AG uses its own FPNet (A/B/fold0), not MIST -> MIST is distinct. Offline checkpoints:
+ahmedberatozer/casmi26-mist-msg-v1 (official MassSpecGym MIST; run batch size 1, MIST batching-mask bug),
+ahmedberatozer/casmi26-fiora-os-v1 (FIORA-OS, MSnLib-only).
