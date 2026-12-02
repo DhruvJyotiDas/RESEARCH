@@ -33,7 +33,8 @@ def fragments(smi):
         return None
     mh = Chem.AddHs(m)
     heavy = [a.GetIdx() for a in m.GetAtoms()]
-    amass = np.array([a.GetMass() for a in m.GetAtoms()])
+    PT = Chem.GetPeriodicTable()
+    amass = np.array([PT.GetMostCommonIsotopeMass(a.GetAtomicNum()) for a in m.GetAtoms()])
     hcount = np.array([a.GetTotalNumHs() for a in m.GetAtoms()])
     w = amass + hcount * HM
     tot = w.sum()
