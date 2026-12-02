@@ -166,3 +166,22 @@ family per panel, so it waits for E1.
 | Dec 7–10 | E2a, if reach is material; E2c count | — |
 | Dec 10–12 | full offline rehearsal (< 7 h, rare adducts, high mass); one ablation submission per surviving mechanism | — |
 | Dec 13–14 | final pick: (1) safest validated, (2) the challenger with different validated rescues | — |
+
+## v2.1 amendments (2026-12-02, after external review)
+- **The validation hook removes spectra, not structures.** For P3 (np-examples), the target's measured spectra are removed
+  from every reference index and derived cache, and its structure stays in the candidate databases (a ranking
+  experiment). Verify on a small labelled batch that each target survives or disappears exactly at the intended stage.
+  Report pretrained-weight exposure separately.
+- **Cheap A/B gate before the full fragment model** (`ab_isomer_test.py`):
+  - Enveda-180 [M+H]+ at CE 20/40, truth vs a same-formula Enveda-180 rival.
+  - Compare raw fragment coverage with a calibrated fragment likelihood, the calibration fitted on scaffold families
+    held out from evaluation.
+  - Wrong-spectrum control: a same-formula, same-collision-energy spectrum from a third structure.
+  - Note: "intensity unique to A minus unique to B" equals the coverage difference (shared peaks cancel). The non-trivial
+    contrast is therefore calibrated likelihood vs raw coverage.
+  - Next: add the anchor's ICE/GL score on the same pairs (Kaggle), then V66AG five-candidate lists with absent truths.
+- **Label-free edit recall.** Generate 2-switch edits from the V66AG top 5 without the label, deduplicate with the metric
+  key, score them with the A/B fragment scorer, and report exact-key recall at 5, 20 and 100 new candidates among the
+  misses. Also check whether those keys were already deeper in V66AG.
+- **Ship accounting.** Report paired ΔMRR, rescued first guesses, displaced first guesses and molecules changed. On 250
+  molecules, one net rank-1/rank-2 swap is +0.002.
