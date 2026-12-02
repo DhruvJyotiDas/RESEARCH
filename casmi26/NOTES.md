@@ -143,3 +143,6 @@ not formula and not database coverage. New base: private fork of V66AG (0.517, `
 ### 2-switch edit reach oracle (edit_reach.py; top-5 same-formula seeds, one formula-preserving edit)
 v3: misses 24/43 reachable (56%), nbhd median 3,591; rank-1 errors 43/51 (84%) are one-edit isomers of the truth.
 v1: misses 60/180 (33% of all, 49% of those with same-formula seeds), nbhd 2,103; rank-1 errors 80/99 (81%).
+
+### E0 submitted (2026-12-02 07:41 UTC)
+`dhruvjyoti/casmi26-v66ag-base` v1 (unchanged V66AG, 0.517 by its author) -> submission 59243028, pending hidden rerun.
