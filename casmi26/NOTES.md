@@ -121,7 +121,12 @@ Submitted next as a probe: promote_il1.0 kernel (ref 59235727). On the public te
 (pseudo sets: 10-25%). score(59235727) - 0.491 measures the rank-1 promotion effect on the hidden set directly; if it is
 positive, a stack-order + promotion-only kernel (no interleave) is expected at ~0.500 + that delta.
 
-### Distribution shift: promoted picks on the public test are all outside the stack's top-25
+### [RETRACTED] Distribution shift: promoted picks on the public test are all outside the stack's top-25
+**Artifact, not a finding.** The stack output of Kaggle interactive runs is a placeholder: the base notebook's fast-commit
+mode writes dummy SMILES (CO;CCO;CCCO...) on the visible test, which is made of *training* examples, and runs the full
+pipeline only on the hidden rerun. The 117 'absent' picks were compared against alcohol placeholders. Hidden-rerun
+outputs are invisible; diagnose only via pseudo-tests or board scores. The 0.491 interleave score is valid.
+
 promote_only kernel (dhruvjyoti/casmi26-base0500-pcch-promote-only) completed: 117/400 promoted, and keyed against the
 stack lists, **all 117 promoted channel #1s are absent from the stack's top-25**. Offline, margin>1 disagreements were
 rare and mostly inside the stack list: v1 28/420 (7 absent), v3 11/352 (3 absent), v2 18/293 (6 absent); the "absent"
@@ -129,3 +134,8 @@ group totals 16 molecules (1.5%) with 3 channel wins / 0 stack wins. On the publ
 The pseudo-tests do not represent the hidden set for the channel: on the hidden set it is confidently proposing
 structures the stack never considers, consistent with the interleave losing 0.009. Expect 59235727 below 0.491; do not
 submit promote_only unless 59235727 > 0.491.
+
+### Error taxonomy of the final stack (v3) -> strategy pivot (see STRATEGY.md)
+Rank-1 formula correct 98.9%; median distinct formulas in a top-25 list = 1; 104/108 rank-1 errors are same-formula
+isomer confusion; 96% of misses have the truth formula in the list. Bottleneck = isomer discrimination + isomer recall,
+not formula and not database coverage. New base: private fork of V66AG (0.517, `dhruvjyoti/casmi26-v66ag-base`).
