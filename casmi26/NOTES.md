@@ -146,3 +146,8 @@ v1: misses 60/180 (33% of all, 49% of those with same-formula seeds), nbhd 2,103
 
 ### E0 submitted (2026-12-02 07:41 UTC)
 `dhruvjyoti/casmi26-v66ag-base` v1 (unchanged V66AG, 0.517 by its author) -> submission 59243028, pending hidden rerun.
+
+### LB: promote_il1.0 = 0.487 (59235727) — PubChem channel closed
+Promotion of channel #1 to rank 1 (margin > 1.0, ~29% of molecules) on top of the interleave: 0.491 -> 0.487. The
+high-margin rank-1 promotions are net harmful on the hidden set (offline: +0.005..+0.007 over interleave). The promote_only
+kernel is not submitted. Third consecutive offline->board sign flip for the PubChem channel: drop it.
