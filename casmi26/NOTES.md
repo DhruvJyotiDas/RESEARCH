@@ -151,3 +151,5 @@ v1: misses 60/180 (33% of all, 49% of those with same-formula seeds), nbhd 2,103
 Promotion of channel #1 to rank 1 (margin > 1.0, ~29% of molecules) on top of the interleave: 0.491 -> 0.487. The
 high-margin rank-1 promotions are net harmful on the hidden set (offline: +0.005..+0.007 over interleave). The promote_only
 kernel is not submitted. Third consecutive offline->board sign flip for the PubChem channel: drop it.
+
+### LB: E0 V66AG fork = 0.517 (59243028) — reproduced; new anchor
