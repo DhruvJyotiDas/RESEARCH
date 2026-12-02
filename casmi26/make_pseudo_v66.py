@@ -1,6 +1,7 @@
 """Patch the V66AG notebook so that one run scores a labelled pseudo-test (evaluation only, never submitted).
 
-usage: python make_pseudo_v66.py <v66ag.ipynb> <out_dir> <kernel_id> <pseudo_dataset_slug>
+usage: python make_pseudo_v66.py <v66ag.ipynb> <out_dir> <kernel_id> <panel: p3|v1|v3>
+(panels live in dataset dhruvjyoti/casmi26-pseudo-panels/<panel>/{pseudo_test.parquet,pseudo_sample.csv,exclude_ik14.txt})
 
 What the run sees:
   - test.parquet / sample_submission.csv: the pseudo-test (dataset with test.parquet, sample_submission.csv,
@@ -24,12 +25,13 @@ import sys
 SETUP = r'''# ===== PSEUDO-TEST SETUP (offline evaluation run; never submitted) =====
 import os, sys, glob, shutil, textwrap
 import pyarrow as _pa, pyarrow.parquet as _pq, pyarrow.compute as _pc
-_PT = sorted(glob.glob('/kaggle/input/**/%(slug)s/test.parquet', recursive=True), key=len)
-assert _PT, 'pseudo-test dataset not attached'
+# panel files are deliberately NOT named test.parquet: upstream code globs /kaggle/input/**/test.parquet
+_PT = sorted(glob.glob('/kaggle/input/**/casmi26-pseudo-panels/%(panel)s/pseudo_test.parquet', recursive=True), key=len)
+assert _PT, 'pseudo panel dataset not attached'
 _SRC = os.path.dirname(_PT[0]); _PCOMP = '/tmp/pcomp'
 os.makedirs(_PCOMP, exist_ok=True)
-for _f in ('test.parquet', 'sample_submission.csv'):
-    shutil.copy(os.path.join(_SRC, _f), os.path.join(_PCOMP, _f))
+shutil.copy(os.path.join(_SRC, 'pseudo_test.parquet'), os.path.join(_PCOMP, 'test.parquet'))
+shutil.copy(os.path.join(_SRC, 'pseudo_sample.csv'), os.path.join(_PCOMP, 'sample_submission.csv'))
 _EXCL = sorted(set(open(os.path.join(_SRC, 'exclude_ik14.txt')).read().split()))
 _TR = sorted((p for p in glob.glob('/kaggle/input/**/train.parquet', recursive=True) if 'mass-spectra' in p.lower()), key=len)[0]
 _pf = _pq.ParquetFile(_TR); _w = None; _kept = _drop = 0
@@ -136,7 +138,8 @@ def repack(src, blob, body):
     return out
 
 
-def main(base, out_dir, kernel_id, slug):
+def main(base, out_dir, kernel_id, panel):
+    slug = 'dhruvjyoti/casmi26-pseudo-panels'
     nb = json.load(open(base))
     cells = nb['cells']
     # external-library filter (packed cell containing the apex-extlib loader)
@@ -154,7 +157,7 @@ def main(base, out_dir, kernel_id, slug):
     mk = lambda text: dict(cell_type='code', execution_count=None, metadata={}, outputs=[], source=text)
     cells.insert(sess[0] + 1, mk(REBIND))
     first_code = next(i for i, c in enumerate(cells) if c['cell_type'] == 'code')
-    cells.insert(first_code, mk(SETUP % dict(slug=slug.split('/')[-1])))
+    cells.insert(first_code, mk(SETUP % dict(panel=panel)))
     for c in cells:
         if c['cell_type'] == 'code':
             c['outputs'] = []; c['execution_count'] = None
