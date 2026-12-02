@@ -102,6 +102,7 @@ def main(sub_path, labels, oof, pcch, out=None):
         for th in (0.5, 0.75, 1.0, 1.5):
             ok = c1 is not None and margin.get(m, 0) > th
             r[f'promote_il{th}'] = rr(([c1] + inter) if ok else inter, t)
+            r[f'promote_only{th}'] = rr(([c1] + a25) if ok else a25, t)
         rows.append(r)
     R = pd.DataFrame(rows)
     n = len(R)

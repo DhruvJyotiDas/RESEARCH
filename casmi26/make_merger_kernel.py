@@ -59,7 +59,7 @@ if cfg.get('channel_model'):
         import traceback; traceback.print_exc(); C = None
         if cfg.get('require_channel'):
             raise
-if cfg.get('rule') in ('keep1_interleave', 'promote_il'):
+if cfg.get('rule') in ('keep1_interleave', 'promote_il', 'promote_only'):
     # validated rule (compare_channels.py): stack rank 1 frozen, then channel #1, stack #2, channel #2, ... deduplicated
     # by the metric identity (tautomer-canonical InChIKey14); no learned merger involved.
     from multiprocessing import Pool
@@ -72,7 +72,7 @@ if cfg.get('rule') in ('keep1_interleave', 'promote_il'):
     chl = {m: list(g.smiles) for m, g in C.groupby('molecule_id')}
     # margin = raw channel score #1 - #2 (before dedup), exactly as compare_channels.py computes it on OOF scores
     chm = {m: (float(g.ch_score.iloc[0] - g.ch_score.iloc[1]) if len(g) > 1 else 9.0) for m, g in C.groupby('molecule_id')}
-    thr = cfg.get('promote_margin') if cfg['rule'] == 'promote_il' else None
+    thr = cfg.get('promote_margin') if cfg['rule'] in ('promote_il', 'promote_only') else None
     todo = sorted({s for t in sub.smiles for s in t.split(';') if s} | set(C.smiles))
     with Pool(max(1, min(4, os.cpu_count() or 1)), initializer=RDLogger.DisableLog, initargs=('rdApp.*',)) as pool:
         K = dict(zip(todo, pool.imap(metric_key, todo, chunksize=64)))
@@ -93,7 +93,8 @@ if cfg.get('rule') in ('keep1_interleave', 'promote_il'):
         a25, c25 = dd(old), dd(chl.get(mid, []))
         if not a25 or not c25:
             out.append(text); continue
-        inter = a25[:1] + [x for p in zip(c25, a25[1:]) for x in p] + c25 + a25
+        # promote_only: stack order untouched except the promoted channel #1 (no interleave of ranks 2-25)
+        inter = a25 if cfg['rule'] == 'promote_only' else a25[:1] + [x for p in zip(c25, a25[1:]) for x in p] + c25 + a25
         if thr is not None and chm.get(mid, 0) > thr:
             inter = c25[:1] + inter; promoted += 1
         new = dd(inter)
@@ -195,7 +196,7 @@ def main():
     ap.add_argument('--margin', type=float, default=None); ap.add_argument('--alpha', type=float, default=None)
     ap.add_argument('--keep1', action='store_true'); ap.add_argument('--lib_keep', type=float, default=9.0)
     ap.add_argument('--channel_model', default=None); ap.add_argument('--ch_top', type=int, default=10)
-    ap.add_argument('--rule', default=None, choices=[None, 'keep1_interleave', 'promote_il'])
+    ap.add_argument('--rule', default=None, choices=[None, 'keep1_interleave', 'promote_il', 'promote_only'])
     ap.add_argument('--promote_margin', type=float, default=1.0)
     a = ap.parse_args()
     cfg = json.load(open(a.model))
