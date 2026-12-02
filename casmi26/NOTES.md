@@ -153,3 +153,13 @@ high-margin rank-1 promotions are net harmful on the hidden set (offline: +0.005
 kernel is not submitted. Third consecutive offline->board sign flip for the PubChem channel: drop it.
 
 ### LB: E0 V66AG fork = 0.517 (59243028) — reproduced; new anchor
+
+### A/B isomer gate on Enveda-180 (ab_isomer_test.py; [M+H]+ CE20/40, scaffold-family held out)
+| rival | n | coverage real | calibrated-LLR real | coverage wrong-spectrum | LLR wrong-spectrum |
+|---|---|---|---|---|---|
+| random same-formula | 1420 | 0.941 | 0.930 | 0.525 | 0.519 |
+| nearest-Tanimoto same-formula (of <=40) | 1425 | 0.855 | 0.845 | 0.485 | 0.458 |
+Bond-cleavage fragment coverage carries strong, spectrum-specific isomer signal (wrong-spectrum control at chance). The
+simple logistic occurrence calibration adds nothing over raw coverage. Caveats: drug-like chemistry; rivals are not
+one-edit isomers; V66AG already contains a <=2-bond-cleavage scorer (frag_rescore/parallax), so the deciding test is
+coverage vs V66AG's own evidence on its actual rank-1..5 finalists (needs the pseudo port).
