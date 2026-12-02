@@ -125,6 +125,8 @@ P(real gain) ≈ 0.45.
   |---|---|---|
   | misses (truth absent from top 25) | **24/43 (56%)** | 3,591 |
   | rank-1 errors (truth at ranks 2–25) | 43/51 (84%) | 1,859 |
+  | v1 (non-train, 0.465 stage) misses | 60/180 = 33% of all (49% of the 123 with same-formula seeds) | 2,103 |
+  | v1 rank-1 errors | 80/99 (81%) | 1,035 |
 
   - So recall is reachable in one edit for most misses; the problem is ranking about 3.6k neighbours.
   - The 84% says the stack's wrong #1 is usually a one-edit (positional) isomer of the truth. Fragment *masses* often

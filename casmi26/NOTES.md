@@ -139,3 +139,7 @@ submit promote_only unless 59235727 > 0.491.
 Rank-1 formula correct 98.9%; median distinct formulas in a top-25 list = 1; 104/108 rank-1 errors are same-formula
 isomer confusion; 96% of misses have the truth formula in the list. Bottleneck = isomer discrimination + isomer recall,
 not formula and not database coverage. New base: private fork of V66AG (0.517, `dhruvjyoti/casmi26-v66ag-base`).
+
+### 2-switch edit reach oracle (edit_reach.py; top-5 same-formula seeds, one formula-preserving edit)
+v3: misses 24/43 reachable (56%), nbhd median 3,591; rank-1 errors 43/51 (84%) are one-edit isomers of the truth.
+v1: misses 60/180 (33% of all, 49% of those with same-formula seeds), nbhd 2,103; rank-1 errors 80/99 (81%).
