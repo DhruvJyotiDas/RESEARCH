@@ -285,3 +285,4 @@ Submitted: ABL1 casmi26-abl-as355-nofusion v1 -> 59317895 (20:52 UTC); ABL2 casm
 (20:57 UTC); 1 submission left on 2026-12-03 UTC. ABL3 casmi26-abl-gli-noan2 v1 pushed 20:52, committing.
 Overnight: abl_orchestrate.sh and the per-submission pollers were stopped; overnight_supervisor.py is the single process
 that submits (exact-version tag check against history before any submit; state in overnight_state.json).
+ABL3 casmi26-abl-gli-noan2 v1 commit COMPLETE 21:42 UTC -> submitted 59319051 (0 submissions left on 2026-12-03 UTC).

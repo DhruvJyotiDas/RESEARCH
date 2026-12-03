@@ -38,13 +38,16 @@
   "ABL3": {
    "kernel": "casmi26-abl-gli-noan2",
    "version": 1,
-   "sub": null,
+   "sub": "59319051",
    "msg": "ABL3: Overlay+GLI with AN2 analog rank-2 insert disabled (AN2_ON=False); inputs pinned = fork 59313367",
-   "commit": "RUNNING"
+   "commit": "COMPLETE",
+   "status": "PENDING"
   }
  },
  "log": [
-  "21:07 ABL3 v1 commit RUNNING"
+  "21:07 ABL3 v1 commit RUNNING",
+  "21:42 ABL3 v1 commit COMPLETE",
+  "21:42 submit ABL3 v1: Submission ref: 59319051\n0 submissions remaining today."
  ],
- "last_pass": "2026-12-03 21:07:34"
+ "last_pass": "2026-12-03 21:42:56"
 }
