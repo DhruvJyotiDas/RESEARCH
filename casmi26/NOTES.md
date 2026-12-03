@@ -255,7 +255,10 @@ Decision: no insertion policy (no genuinely new correct hits near the top on uns
 strongest provenance-checked runnable alternative: fork of kozykappa/casmi26-lb-0-521-isomer-fusion-as355
 (V66AG + documentation reranker + ICEBERG/GLACIER isomer fusion; identical datasets and kernel source to our 0.517 fork).
 Submission 59311873 (2026-12-03 17:15 UTC): fork dhruvjyoti/casmi26-fork-as355 v1 of kozykappa AS355, unchanged. PENDING.
-Second variant queued in parallel (slots unused; rerun takes hours): fork dhruvjyoti/casmi26-fork-gli of
+Submission 59313367 (2026-12-03 18:01 UTC): fork dhruvjyoti/casmi26-fork-gli v1 of
 koushikrudra/lb-0-521-casmi-overlay-gli (adds analog rank-2 insert; GL policy H1N1). Both: same datasets + kernel source
 as the 0.517 fork (popwenman/casmi26-scorer-train-v80). Forks must drop the source's id_no and use competition slug
 'enveda-CASMI26-molecule-id-mass-spectra' or the push is 403.
+AS355 dependency check: cell 34 (documentation reranker, formula_consensus) rewrites submission.csv in place, reordering
+each top-25 only; cell 35 (ICE/GL fusion) reads that file and uses 1/(rank+1) as its base prior -> fusion inherits
+cell 34's order. Planned first ablation if AS355 wins: AS355 minus cell 35. If GLI wins: GLI minus analog rank-2 insert.
