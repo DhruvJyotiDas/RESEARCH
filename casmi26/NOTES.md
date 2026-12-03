@@ -240,3 +240,17 @@ Generation recall on V66AG (0.517 base) — P3:
   Parent-baseline ranking of edits (parent rank, Tanimoto to parent): recall@3 0.092, @10 0.168, @25 0.228 (all 250).
 MIST training overlap: P3 truths in MassSpecGym train 214/250, val 11, test 10, absent 15 -> clean subset 36
 (23 with MIST-supported [M+H]+/[M+Na]+ spectra). 216/250 P3 molecules have supported spectra.
+
+## 2026-12-03 — MIST pilot (CPU, user-approved separate runner MistCPU; all checkpoint/source pins kept): NOT USEFUL
+Kernels: dhruvjyoti/casmi26-mist-smoke (3 mols), dhruvjyoti/casmi26-mist-cpu (60 mols). GPU pilot
+dhruvjyoti/casmi26-mist-edit-pilot sat QUEUED >2 h (fallback, unused). RDKit installed from the V66AG offline wheel.
+Runtime: 60 molecules, 414k candidates, 576 s on Kaggle CPU (~1.4 ms/candidate fingerprint; predictions negligible).
+Failures: 278 unsupported-adduct spectra (negative mode), 18 subformula-cap candidates, 2 charged/multifragment.
+Masked panel, exact recall among edits (all misses incl. never-generated):
+  clean = truth not in MSG train, MIST-supported spectra: n=23 (11 generated): top-3 parent 0, MIST 0; @10 0 vs 2;
+    @25 0 vs 3; median MIST rank of generated truth 1,581.  Excluding MSG val too: n=15, top-3 0 vs 0.
+  truth in MSG train, supported: n=20 (17 generated): top-3 parent 4, MIST 14 (median rank 1) = memorisation.
+Natural P3 misses: no new structures possible (truth always in V66AG list); MIST/parent top-3 0.
+Decision: no insertion policy (no genuinely new correct hits near the top on unseen structures). Slot goes to the
+strongest provenance-checked runnable alternative: fork of kozykappa/casmi26-lb-0-521-isomer-fusion-as355
+(V66AG + documentation reranker + ICEBERG/GLACIER isomer fusion; identical datasets and kernel source to our 0.517 fork).

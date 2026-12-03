@@ -17,6 +17,15 @@ import numpy as np
 import pandas as pd
 
 T0 = time.time()
+try:
+    import rdkit  # noqa: F401
+except ImportError:  # offline RDKit wheel shipped with the V66AG inputs (same one the submission notebook installs)
+    import subprocess
+    _tag = f'cp{sys.version_info.major}{sys.version_info.minor}'
+    _wh = sorted(Path('/kaggle/input').rglob(f'rdkit-*-{_tag}-*.whl'))
+    assert _wh, 'no offline RDKit wheel attached'
+    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '-q', str(_wh[0])])
+    print('installed', _wh[0].name, flush=True)
 N_MOL = int(os.environ.get('N_MOL', '60'))
 BUDGET = float(os.environ.get('BUDGET_S', str(11 * 3600)))
 ck = glob.glob('/kaggle/input/**/weights/mist_fp.ckpt', recursive=True)
@@ -24,15 +33,53 @@ assert len(ck) == 1, ck
 PKG = str(Path(ck[0]).parent.parent)
 ADP = glob.glob(PKG + '/**/mist_adapter.py', recursive=True)[0]
 sys.path.insert(0, os.path.dirname(ADP))
-from mist_adapter import MistAdapter  # noqa: E402
+import hashlib as _hl  # noqa: E402
+import mist_adapter as _ma  # noqa: E402  (unmodified pinned adapter)
+
+
+class MistCPU(_ma.MistAdapter):
+    """User-approved CPU runner: same pinned source loader (load_source: 8 source-file SHA-256s), same checkpoint size/MD5/
+    SHA-256 checks, same architecture pins and strict state dict as MistAdapter.__init__; runs on CUDA when present."""
+    def __init__(self, pkg, workdir):
+        self.api = _ma.load_source(pkg)
+        self.torch = self.api.torch
+        device = 'cuda' if self.torch.cuda.is_available() else 'cpu'
+        paths = list(Path(pkg).rglob('mist_fp.ckpt'))
+        assert len(paths) == 1, paths
+        blob = paths[0].read_bytes()
+        assert len(blob) == _ma.CHECKPOINT_BYTES, 'size'
+        assert _hl.md5(blob).hexdigest() == _ma.CHECKPOINT_MD5, 'md5'
+        ck_sha = _hl.sha256(blob).hexdigest()
+        assert ck_sha == _ma.CHECKPOINT_SHA256, 'sha256'
+        del blob
+        ck = self.torch.load(paths[0], map_location='cpu', weights_only=True)
+        hp = dict(ck['hyper_parameters'])
+        assert hp.get('model') == 'MistNet' and hp['fp_names'] == ['morgan4096'], hp.get('model')
+        expected = dict(hidden_size=512, peak_attn_layers=3, num_heads=8, form_embedder='pos-cos',
+                        iterative_preds='growing', refine_layers=5, top_layers=1, pairwise_featurization=True,
+                        no_diffs=True, embed_instrument=False, cls_type='ms1', set_pooling='cls', max_peaks=None,
+                        magma_modulo=512, magma_aux_loss=True, shuffle_train=False)
+        bad = {k: (hp.get(k), v) for k, v in expected.items() if hp.get(k) != v}
+        assert not bad, bad
+        self.hp, self.device = hp, device
+        self.model = self.api.MistNet(**hp)
+        self.model.load_state_dict(ck['state_dict'], strict=True)
+        del ck
+        self.model.eval().to(device)
+        workdir = Path(workdir); workdir.mkdir(parents=True, exist_ok=True); self.workdir = workdir
+        fh = dict(hp); fh.update(subform_folder=str(workdir), cache_featurizers=False, augment_data=False,
+                                 forward_labels=None, forward_aug_folder=None, magma_folder=None)
+        self.spec_featurizer = self.api.feats.PeakFormulaTest(**fh)
+        self.fp_featurizer = self.api.feats.FingerprintFeaturizer(fp_names=hp['fp_names'])
+        self.metadata = dict(checkpoint_sha256=ck_sha, device=device, strict_state=True, runner='MistCPU')
 
 D = os.path.dirname(glob.glob('/kaggle/input/**/casmi26-mist-pilot/cands.parquet', recursive=True)[0])
 Q = pd.read_parquet(f'{D}/queries.parquet')
 C = pd.read_parquet(f'{D}/cands.parquet')
 mols = open(f'{D}/molecules.txt').read().split()[:N_MOL]
 W = Path('/kaggle/working')
-ad = MistAdapter(PKG, W / 'mist_subforms', device='cuda')
-print('adapter ready', round(time.time() - T0, 1), 's', flush=True)
+ad = MistCPU(PKG, W / 'mist_subforms')
+print('adapter ready', ad.metadata, round(time.time() - T0, 1), 's', flush=True)
 qby = {m: g for m, g in Q.groupby('molecule_id')}
 cby = {m: list(dict.fromkeys(g.smiles)) for m, g in C.groupby('molecule_id')}
 out, timing, fails = [], [], {}
