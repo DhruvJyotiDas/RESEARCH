@@ -199,3 +199,16 @@ score. V66AG's own <=2-bond fragment score is not exported at all -> Exp1 (cover
 Label-free raw coverage for P3 top-5: /home/user/data/p3_frag_cov.parquet (available 96.4%). Labels not touched.
 v1 pseudo run: ERROR after frozen stage (baseline_submission for 420 mols written); log unreachable (errored kernels
 cannot be mounted as kernel_sources; output listing 429s). Likely wall-time (P3 frozen stage alone 9,655 s for 250 mols).
+
+## 2026-12-03 — Rule R1 (coverage swap, coverage_swap.py) pre-registered, then NOT submitted
+Rule (frozen in commit before any evaluation): [M+H]+/[M-H]- acquisitions; challenger = same-formula, different-ik14 candidate
+at ranks 2-5; per-acquisition coverage gain >= 0.05 = support, <= -0.05 = conflict; multi-acquisition needs support >= 2 and
+no conflict, single needs support 1; best mean gain wins; one swap per molecule.
+Change count (label-free, P3 lists): 226/250 molecules have a same-formula challenger; 53 swaps (21%), by rank 2:10 3:16
+4:15 5:12; 36 on multi-acquisition molecules. Runtime 8 s / 250 mols.
+Diagnostic on P3 after freezing (P3 leaked toward rank 1, so not decisive): MRR 0.842 -> 0.737, top-1 0.740 -> 0.588.
+Swaps: gained first place 3, lost 41, neither 9. Challenger precision 3/53 = 6% ~ chance (21% of mols have truth in 2-5,
+~3.5 challengers each). Coverage among V66AG finalists carries no usable signal: the A/B result (0.86 vs nearest rival)
+does not transfer to finalists already filtered by spectrum models. Break-even needs P(challenger) > P(rank 1); even at
+hidden top-1 ~0.45 this is far negative. Decision: slot not spent; no FPNet-agreement variant (would only subset a
+chance-level selector).
