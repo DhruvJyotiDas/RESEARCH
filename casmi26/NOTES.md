@@ -262,3 +262,22 @@ as the 0.517 fork (popwenman/casmi26-scorer-train-v80). Forks must drop the sour
 AS355 dependency check: cell 34 (documentation reranker, formula_consensus) rewrites submission.csv in place, reordering
 each top-25 only; cell 35 (ICE/GL fusion) reads that file and uses 1/(rank+1) as its base prior -> fusion inherits
 cell 34's order. Planned first ablation if AS355 wins: AS355 minus cell 35. If GLI wins: GLI minus analog rank-2 insert.
+
+## Ablations of the 0.521 forks (queued 2026-12-03 ~20:10 UTC, while 59311873 / 59313367 score)
+Cell diff (1-based code cells; V66AG = kaggle_kernels/v66ag, 35 cells):
+- AS355 = V66AG cells 1-34 + c35 reranker (apply_overlay mode **formula_consensus**, rewrites submission.csv) + c36 ICE/GL
+  fusion (policy AS355; base 1/(i+1) on the incoming top-25). V66AG's c35 (proof/hash asserts only) is dropped.
+- GLI = V66AG with c32 analog channel edited (loop wall cap 2700 s / 7.25 h, top-5 smiles dumped for AN2; same output
+  unless the cap binds) + c35 same reranker wrapped in a session guard/fail-closed + c36 AN2 analog rank-2 insert +
+  c37 same fusion but ICEGL_GL_POLICY='H1N1' (adds [M+NH4]+/[M-H2O+H]+ proxy spectra to GLACIER).
+- Fusion only runs when ICEBERG/GLACIER packages are found under /kaggle/input; commit outputs contain ice_site/gl_work,
+  so it ran (packages come via the attached kernel source / datasets).
+Metadata of all ablations identical to the forks (datasets, kernel source, docker image, T4). Kaggle cannot pin dataset
+versions; every input's lastUpdated <= 2026-11-27, i.e. unchanged since the forks were pushed.
+- ABL1 dhruvjyoti/casmi26-abl-as355-nofusion v1: AS355 minus c36 (reranker only).
+- ABL2 dhruvjyoti/casmi26-abl-v66-fusion v1: AS355 minus c35 (V66AG order -> fusion, AS355 policy).
+- ABL3 dhruvjyoti/casmi26-abl-gli-noan2 v1: GLI with AN2_ON=False. Not equivalent to any other run: it equals
+  "ABL0 = AS355 with GL policy H1N1" (+ inert analog cap / reranker guard), so it needs its own slot.
+Orchestrator abl_orchestrate.sh submits in order 1 -> 2 -> 3 (GPU batch cap is 2 concurrent sessions).
+Caveat: commit runs score the visible test only (every molecule has a direct library match; AN2 runs dry), so commit
+outputs say little about hidden-set rank changes; hidden outputs are never returned.
