@@ -254,3 +254,8 @@ Natural P3 misses: no new structures possible (truth always in V66AG list); MIST
 Decision: no insertion policy (no genuinely new correct hits near the top on unseen structures). Slot goes to the
 strongest provenance-checked runnable alternative: fork of kozykappa/casmi26-lb-0-521-isomer-fusion-as355
 (V66AG + documentation reranker + ICEBERG/GLACIER isomer fusion; identical datasets and kernel source to our 0.517 fork).
+Submission 59311873 (2026-12-03 17:15 UTC): fork dhruvjyoti/casmi26-fork-as355 v1 of kozykappa AS355, unchanged. PENDING.
+Second variant queued in parallel (slots unused; rerun takes hours): fork dhruvjyoti/casmi26-fork-gli of
+koushikrudra/lb-0-521-casmi-overlay-gli (adds analog rank-2 insert; GL policy H1N1). Both: same datasets + kernel source
+as the 0.517 fork (popwenman/casmi26-scorer-train-v80). Forks must drop the source's id_no and use competition slug
+'enveda-CASMI26-molecule-id-mass-spectra' or the push is 403.
