@@ -227,3 +227,16 @@ Availability on an ordinary panel (public refs = train non-Enveda + extref libra
   enveda-180 (182,941 structures): same-polarity ref 1.26%, OPPOSITE-ONLY 0.005% (9), no public ref 98.7%.
   enveda-np-examples: opposite-only 0.8% (2/250).
 Expected hidden-test gain ~ 400 x 5e-5 x 0.5 ~ 0 molecules. Not submitted.
+
+## 2026-12-03 — Edit neighbourhoods from V66AG top-5 + MIST pilot (in progress)
+edit_export.py (2-switch type A/B edits of the first 5 distinct keys of V66AG's final list; dedup by InChIKey14; minus
+the seeds), eval_edits.py, mist_pilot_kernel.py (Kaggle GPU; dataset dhruvjyoti/casmi26-mist-pilot, no labels).
+Generation on P3 (CPU 4 cores): 1.34M edits, median 3,689/molecule, 14 min for 250 molecules (~3.5 s/mol).
+Generation recall on V66AG (0.517 base) — P3:
+  natural misses (truth not rank 1): 65, all already in V66AG's list (P3 hit@25 = 1.0); truth at ranks 2-5 is itself a
+  seed (excluded), at ranks 6-25 regenerated 5/12. New-structure opportunity on natural P3 misses = 0.
+  masked panel (truth deleted from V66AG's list, seeds = remaining top-5): regenerated 191/250 (76%) [v3 lists: 56%].
+  Optimistic: 185 of these truths were V66AG's own #1, so the remaining seeds are its closest isomers (148/185 regen).
+  Parent-baseline ranking of edits (parent rank, Tanimoto to parent): recall@3 0.092, @10 0.168, @25 0.228 (all 250).
+MIST training overlap: P3 truths in MassSpecGym train 214/250, val 11, test 10, absent 15 -> clean subset 36
+(23 with MIST-supported [M+H]+/[M+Na]+ spectra). 216/250 P3 molecules have supported spectra.
