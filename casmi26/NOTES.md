@@ -174,3 +174,28 @@ v3 kernel built, queued for a free slot.
 Experiment-2 assets: V66AG uses its own FPNet (A/B/fold0), not MIST -> MIST is distinct. Offline checkpoints:
 ahmedberatozer/casmi26-mist-msg-v1 (official MassSpecGym MIST; run batch size 1, MIST batching-mask bug),
 ahmedberatozer/casmi26-fiora-os-v1 (FIORA-OS, MSnLib-only).
+
+## 2026-12-03 — P3 (np-examples, spectra-only leave-structure-out) scored: P3 IS INVALID AS A HOLDOUT
+Outputs fetched via relay kernel `dhruvjyoti/casmi26-relay-p3v1` (kernel_sources mount; direct output listing of the big
+pseudo kernels 429s persistently, small kernels list fine). Script: kaggle_relay.py.
+
+| list (P3, 250 mols) | MRR@25 | top-1 | hit@25 |
+|---|---|---|---|
+| frozen 0.465 pipeline (baseline_submission.csv) | 0.924 | 0.872 | 1.000 |
+| V66AG final (submission.csv) | 0.842 | 0.740 | 1.000 |
+V66AG final buckets: rank1 185 | 2 42 | 3-5 11 (none at 4-5) | 6-25 12 | absent 0 | absent from top-5 12.
+Oracle rank1<->2..5: +0.113 (53 mols); per swap 0.002.
+
+Why invalid: each P3 structure has ~227 train spectra (riken 26k, gnps 10k, massbank 6.5k, mona 5k, ... np-examples only
+1,184 of 56,783). These are class-1 library compounds that every pretrained model in the stack was trained on. Spectra-only
+exclusion removes library lookup but not weight memorisation: engine main channel has truth at rank 1 for 94.4% while
+library_max median is only 0.61. Direction check: on LB V66AG > frozen (0.517 vs 0.465); on P3 V66AG < frozen (0.842 vs
+0.924). P3 is anti-correlated with the LB at the stage level -> it cannot select or validate a rule.
+v1/v3 panels share the defect (built from train-derived visible-test molecules).
+
+Join check: neural_candidate_features (6,246 rows) = frozen-pipeline candidates only. Union with outsider_neural_features
+covers 823/1250 (66%) of final top-5 (mol, key) pairs; 34% of finalists come from later V66AG stages with no exported model
+score. V66AG's own <=2-bond fragment score is not exported at all -> Exp1 (coverage vs V66AG frag score) needs a patched export.
+Label-free raw coverage for P3 top-5: /home/user/data/p3_frag_cov.parquet (available 96.4%). Labels not touched.
+v1 pseudo run: ERROR after frozen stage (baseline_submission for 420 mols written); log unreachable (errored kernels
+cannot be mounted as kernel_sources; output listing 429s). Likely wall-time (P3 frozen stage alone 9,655 s for 250 mols).
