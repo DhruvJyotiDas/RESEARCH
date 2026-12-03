@@ -212,3 +212,18 @@ Swaps: gained first place 3, lost 41, neither 9. Challenger precision 3/53 = 6% 
 does not transfer to finalists already filtered by spectrum models. Break-even needs P(challenger) > P(rank 1); even at
 hidden top-1 ~0.45 this is far negative. Decision: slot not spent; no FPNet-agreement variant (would only subset a
 chance-level selector).
+
+## 2026-12-03 — Opposite-polarity retrieval with MS2DeepScore (xpol_retrieval.py, ms2ds_np.py): dead end for the LB
+Checkpoint: ranjithch/casmi26-ms2deepscore-model = official MS2DeepScore 2.5.3 dual-polarity model (settings embedded:
+ionisation_mode both, trained 2025-08-18 on merged GNPS/MassBank/MoNA; CC0). Pickle holds only OrderedDict + float
+tensors; loaded with a restricted unpickler; numpy forward pass (torch index blocked here). Sanity on 300 train structures:
+same-polarity same-structure AUC 0.980, cross-polarity 0.795 (optimistic: public structures likely in its training set).
+P3 two-polarity experiment (380 query directions, truth's same-polarity refs hidden, competitors = mass-matched train
+structures within 10 ppm, median 14 candidates, <=12 refs per structure/polarity, score = max cosine):
+  truth has opposite-polarity refs 91.6%; evaluable 348.
+  xpol exact top1 0.210, top3 0.546 | same-polarity control top1 0.693, top3 0.882 | V66AG top1 0.733, top3 0.945.
+  V66AG rank-1 misses 93 directions: xpol exact top1 7, top3 38. V66AG top-3 misses: NEW exact xpol top-3 hits 2 of 11 mols.
+Availability on an ordinary panel (public refs = train non-Enveda + extref libraries):
+  enveda-180 (182,941 structures): same-polarity ref 1.26%, OPPOSITE-ONLY 0.005% (9), no public ref 98.7%.
+  enveda-np-examples: opposite-only 0.8% (2/250).
+Expected hidden-test gain ~ 400 x 5e-5 x 0.5 ~ 0 molecules. Not submitted.
