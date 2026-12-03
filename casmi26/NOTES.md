@@ -281,3 +281,7 @@ versions; every input's lastUpdated <= 2026-11-27, i.e. unchanged since the fork
 Orchestrator abl_orchestrate.sh submits in order 1 -> 2 -> 3 (GPU batch cap is 2 concurrent sessions).
 Caveat: commit runs score the visible test only (every molecule has a direct library match; AN2 runs dry), so commit
 outputs say little about hidden-set rank changes; hidden outputs are never returned.
+Submitted: ABL1 casmi26-abl-as355-nofusion v1 -> 59317895 (20:52 UTC); ABL2 casmi26-abl-v66-fusion v1 -> 59317986
+(20:57 UTC); 1 submission left on 2026-12-03 UTC. ABL3 casmi26-abl-gli-noan2 v1 pushed 20:52, committing.
+Overnight: abl_orchestrate.sh and the per-submission pollers were stopped; overnight_supervisor.py is the single process
+that submits (exact-version tag check against history before any submit; state in overnight_state.json).
