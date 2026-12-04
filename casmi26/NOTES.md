@@ -311,3 +311,37 @@ Pick: ABL1 (fewest moving parts, same score; drops a GPU simulator stage with no
 final pick only if a private-robustness argument for fusion appears. Rank-change counts: not available — hidden-run lists
 are never returned; commit-run outputs (visible test, all direct library matches, AN2 dry) were not downloaded after the
 rate limit and would not measure hidden-set changes.
+
+## 2026-12-04 — Working base = ABL1 (59317895, 0.521). Reranker replay + two-list ensemble ceiling
+**v1 pseudo failure recovered** (kernel log now downloadable; kaggle_out/v66_v1_err): NOT wall time (the earlier guess was
+wrong). The frozen 0.465 stage finished (13,371 s, 420 mols, ICE/GL "NOT RUN" health but scored 248/336), then frozen
+pipeline cell 48 raised `AssertionError: Engine 2 did not cover all active molecules` -> V66AG's run_public_pipeline
+aborted. Latest usable intermediate: 0.465-stage lists (submission.csv == baseline_submission.csv), eng_lists.json,
+pc_lists.json. No V66AG/ABL1 list exists for v1, v2 or v3; P3 (250) is the only labelled panel with a base list.
+**Reranker replay (replay_rerank.py)**: AS355 cell 35 executed verbatim (final call line stripped) against a local asset
+tree (data/pool/pool_meta.parquet, data/prior/{pubchemlite_annotations.parquet,pool_*.npy}, v4b chem.py). Inputs are the
+top-25 list + precursor mass/adduct + catalogue priors; no model scores. Check on a completed run: replay of ABL2's commit
+V66AG list (submission_pre_icegl2.csv, fetched via relay kernel dhruvjyoti/casmi26-relay-abl) == ABL1 commit
+submission.csv for 400/400 lists, diagnostics identical (10 lists changed, 1 leader). Upstream is deterministic too
+(ABL1 commit == AS355 pre-fusion list). 8 s per replay instead of a ~7 h notebook rerun. Weak point: the visible test
+exercises only 10 reorderings; on P3 the replay reorders 244/250 lists, 27 leaders.
+**Ceiling (ensemble_ceiling.py, P3, labels for evaluation only)**. Base = replay(V66AG P3 final) MRR 0.903 (V66AG 0.842).
+Overlap split = MassSpecGym fold of the truth; NB every P3 structure is in the competition train set, so "not-MSG-train"
+is less leaked, not clean.
+| alt | group | n | base | alt | oracle gain | rank-1 disagreements: base ok / alt ok / neither | base miss@25 -> alt top5 |
+|---|---|---|---|---|---|---|---|
+| frozen 0.465 (V66AG's own upstream) | all | 250 | 0.903 | 0.924 | +0.051 | 37: 13 / 22 / 2 | 0 -> 0 |
+| | MSG-train | 214 | 0.901 | 0.939 | +0.058 | 30: 8 / 21 / 1 | 0 |
+| | not-MSG-train | 36 | 0.914 | 0.838 | +0.014 | 7: 5 / 1 / 1 | 0 |
+| engine-2 list (internal, top-40) | all | 250 | 0.903 | 0.680 | +0.025 | 107: 85 / 10 / 12 | 0 |
+| | MSG-train | 214 | | | +0.029 | 90: 71 / 10 / 9 | 0 |
+| | not-MSG-train | 36 | | | 0.000 | 17: 14 / 0 / 3 | 0 |
+| V66AG pre-rerank | all | 250 | 0.903 | 0.842 | +0.0005 | 27: 24 / 0 / 3 | 0 |
+Base hit@25 = 1.0 on P3, so "alt finds it in top 5 when base misses all 25" has 0 eligible molecules (untestable here).
+Frozen's 22 rank-1 wins: all are V66AG later-stage demotions (truth at base rank 2 in 18), none caused by the reranker;
+21/22 in MSG-train. The base's 13 wins are all created by the reranker. P3 rewards memorising stages (frozen 0.465 is
+0.052 WORSE on the LB) -> the +0.051 is the known P3 direction artifact, not ensemble upside.
+**Decision: no two-list selector.** The less-leaked ceiling is +0.014 (n=36, one alt win; 1 molecule = 0.028 there),
+engine-2 adds 0 there, and there are no separate labelled molecules with a base list to test a frozen rule on (v1/v2/v3
+have no V66AG output; P3 was the only panel). Move to a different model; any new candidate source needs a panel without
+competition-train structures before it can be judged.
