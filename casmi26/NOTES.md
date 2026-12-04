@@ -292,3 +292,4 @@ ABL3 casmi26-abl-gli-noan2 v1 commit COMPLETE 21:42 UTC -> submitted 59319051 (0
   New public best; reproduces the public notebook's 0.521. Not assumed to transfer to private.
 - Overlay+GLI fork casmi26-fork-gli v1, sub 59313367: **0.521** (ties AS355; +0.004 vs 0.517).
 - ABL1 casmi26-abl-as355-nofusion v1 (V66AG + formula_consensus reranker, no fusion), sub 59317895: **0.521** (= AS355; fusion adds 0.000 after the reranker at 3-decimal resolution).
+- ABL2 casmi26-abl-v66-fusion v1 (V66AG order -> ICE/GL fusion, AS355 policy, no reranker), sub 59317986: **0.516** (-0.001 vs 0.517: fusion on V66AG's order is neutral-to-slightly-negative; sub-flip noise level).
