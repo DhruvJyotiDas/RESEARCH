@@ -124,13 +124,13 @@ def main(labels, base, run, outp, edits=True):
     R = pd.DataFrame(rows)
     miss = R[R['rank'] == 0].copy()
     todo = miss[~miss.generated]
+    miss['edit_reachable'] = pd.Series([None] * len(miss), index=miss.index, dtype=object)
     if edits and len(todo):
         with Pool(4) as p:
             hit = p.map(edit_hits, [(s, t) for s, t in zip(todo.seeds, todo.targets)], chunksize=1)
         miss.loc[todo.index, 'edit_reachable'] = hit
     miss['bucket'] = np.select(
-        [miss.generated, miss.gen_unknown, miss.get('edit_reachable', pd.Series(False, index=miss.index)).fillna(False)
-         .astype(bool)],
+        [miss.generated, miss.gen_unknown, miss.edit_reachable.map(lambda v: v is True)],
         ['generated', 'unknown', 'edit-only'], 'neither')
     R = R.merge(miss[['molecule_id', 'bucket']], on='molecule_id', how='left')
     R.drop(columns=['seeds', 'targets']).to_parquet(outp + '_breakdown.parquet', index=False)
