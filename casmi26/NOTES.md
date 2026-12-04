@@ -293,3 +293,21 @@ ABL3 casmi26-abl-gli-noan2 v1 commit COMPLETE 21:42 UTC -> submitted 59319051 (0
 - Overlay+GLI fork casmi26-fork-gli v1, sub 59313367: **0.521** (ties AS355; +0.004 vs 0.517).
 - ABL1 casmi26-abl-as355-nofusion v1 (V66AG + formula_consensus reranker, no fusion), sub 59317895: **0.521** (= AS355; fusion adds 0.000 after the reranker at 3-decimal resolution).
 - ABL2 casmi26-abl-v66-fusion v1 (V66AG order -> ICE/GL fusion, AS355 policy, no reranker), sub 59317986: **0.516** (-0.001 vs 0.517: fusion on V66AG's order is neutral-to-slightly-negative; sub-flip noise level).
+- ABL3 casmi26-abl-gli-noan2 v1 (GLI with AN2_ON=False), sub 59319051: **0.520**.
+
+### Morning report (2026-12-04 05:05 UTC): all six configurations scored, no errors, no retries
+| Config | Kernel (version) | Sub | Public | vs 0.517 |
+|---|---|---|---|---|
+| V66AG | casmi26-v66ag-base v1 | 59243028 | 0.517 | 0 |
+| V66AG + fusion (ABL2) | casmi26-abl-v66-fusion v1 | 59317986 | 0.516 | -0.001 |
+| V66AG + reranker (ABL1) | casmi26-abl-as355-nofusion v1 | 59317895 | 0.521 | +0.004 |
+| AS355 = reranker + fusion(AS355) | casmi26-fork-as355 v1 | 59311873 | 0.521 | +0.004 |
+| GLI - AN2 = reranker + fusion(H1N1) (ABL3) | casmi26-abl-gli-noan2 v1 | 59319051 | 0.520 | +0.003 |
+| GLI = reranker + AN2 + fusion(H1N1) | casmi26-fork-gli v1 | 59313367 | 0.521 | +0.004 |
+Attribution: the formula_consensus reranker carries the whole +0.004 (~1 rank-1 flip). Fusion: -0.001 on V66AG order,
+0.000 (AS355 policy) / -0.001 (H1N1) on the reranked order -> no gain on either order. AN2: +0.001 on GLI -> below one
+flip (0.004); not distinguishable from zero. One-flip resolution: none of the 0.001 deltas is evidence.
+Pick: ABL1 (fewest moving parts, same score; drops a GPU simulator stage with no measured value). Keep AS355 as second
+final pick only if a private-robustness argument for fusion appears. Rank-change counts: not available — hidden-run lists
+are never returned; commit-run outputs (visible test, all direct library matches, AN2 dry) were not downloaded after the
+rate limit and would not measure hidden-set changes.
