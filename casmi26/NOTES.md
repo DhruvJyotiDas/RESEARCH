@@ -286,3 +286,7 @@ Submitted: ABL1 casmi26-abl-as355-nofusion v1 -> 59317895 (20:52 UTC); ABL2 casm
 Overnight: abl_orchestrate.sh and the per-submission pollers were stopped; overnight_supervisor.py is the single process
 that submits (exact-version tag check against history before any submit; state in overnight_state.json).
 ABL3 casmi26-abl-gli-noan2 v1 commit COMPLETE 21:42 UTC -> submitted 59319051 (0 submissions left on 2026-12-03 UTC).
+
+### Scores
+- AS355 fork casmi26-fork-as355 v1, sub 59311873: **0.521** (+0.004 vs 0.517 = ~1 rank-1 flip on ~125 public molecules).
+  New public best; reproduces the public notebook's 0.521. Not assumed to transfer to private.
