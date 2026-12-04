@@ -345,3 +345,28 @@ Frozen's 22 rank-1 wins: all are V66AG later-stage demotions (truth at base rank
 engine-2 adds 0 there, and there are no separate labelled molecules with a base list to test a frozen rule on (v1/v2/v3
 have no V66AG output; P3 was the only panel). Move to a different model; any new candidate source needs a panel without
 competition-train structures before it can be judged.
+
+## 2026-12-04 — v1 "Engine 2 did not cover all active molecules": root cause, validation-runner fix, v1/v2 reruns
+Artifacts: kaggle_out/v66_v1_err (log, baseline_submission.csv, eng_lists.json, pc_lists.json, ice/n1 work).
+- Expected active IDs (te.molecule_id) = 420 = labels; Engine 2 output (eng_lists.json) = 418 entries, none empty, none
+  extra; identical to the base0500 v1 run's Engine 2 output. Missing: m_140e54, m_301ded (one [M+H]+ spectrum each;
+  triterpenoid saponins, neutral 1528.65 / 1544.66 Da; sources ext:mona / ext:ms2deepscore).
+- First step where they disappear: Engine 2 compute_channels -> pool_window(target, 10 ppm), fallback 30 ppm -> empty
+  cand -> score_molecules skips (`if not len(r["cand"]): continue`) -> absent from blend -> eng_runner `if mid not in bl:
+  continue` writes no entry. That is the ONLY path to a missing entry (no filter/join/batch path exists in the runner).
+  Corroboration: the local reference pool (pool_meta, 710,701 structures, 2,016 > 1400 Da) has 0 structures within 30
+  ppm of either mass. The frozen 0.465 list still has 25 candidates for both (truth-mass isomers at 3.4 / -7.0 ppm from
+  other channels). => legitimate zero candidates, not a processing bug.
+- Fix (validation runner only; patch_engine2_fallback.py, applied after make_pseudo_v66.py): eng_runner writes
+  {smiles: [], keys: [], fallback: 'zero_candidates'} only when the molecule's candidate window is empty; any other gap still
+  trips the cell 48 assertion. Covered molecules use the unchanged code path. Every ENG consumer (frozen cells 41, 45, 48,
+  49, 51, 52, 53; V66AG cells 10, 13, 28, 34) reads entries through .get(..) / `or []`; cell 50's non-empty check runs
+  only when IS_RERUN is False (pseudo runs: IS_RERUN True). Mechanics: FROZEN_B64 decoded from V66AG packed cell 8, frozen
+  cell 32 runner text patched (only frozen cell changed), FROZEN_SHA256 (its only pin) updated d1e757c2 -> b42ef862.
+- Resume: the in-memory scope after frozen cell 47 (FUSION_OVERFLOW, PREFUSION_LISTS, ICE_SCORES, ...) is not saved, so
+  no partial resume is possible; full rerun dhruvjyoti/casmi26-v66-pseudo-v1fix v1 pushed 2026-12-04 18:21 UTC.
+- Held-out panel for frozen rules: v2 (293 mols; 0 in competition train, 2 in MassSpecGym; disjoint from v1 by ik14;
+  >50% MULTIPLEX synthesis library) added to dhruvjyoti/casmi26-pseudo-panels; dhruvjyoti/casmi26-v66-pseudo-v2fix v1 pushed
+  (same fix). v1 overlap: 0 in competition train (pseudo setup dropped 0 train spectra), MassSpecGym train 11, val 2.
+- Tools: miss_breakdown.py (metrics + generated / edit-only / neither / unknown buckets, last stage holding the truth,
+  by source and overlap); checked on P3 (MRR 0.9030 = ensemble_ceiling value).
