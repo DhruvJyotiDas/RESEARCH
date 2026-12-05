@@ -103,6 +103,11 @@ def main():
                 continue
             if ks != 'COMPLETE':
                 continue
+            if r.get('hold'):                 # operator must verify the commit output before the slot is used
+                if not r.get('hold_reported'):
+                    events.append(f'{name}: commit COMPLETE (v{r["version"]}), held for verification')
+                    r['hold_reported'] = True
+                continue
             nxt = r.get('next_day')
             if nxt and now().strftime('%Y-%m-%d') < nxt:
                 continue
