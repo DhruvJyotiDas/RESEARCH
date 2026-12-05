@@ -62,7 +62,7 @@ def run(final_csv, test, run_dir, source, k, out_csv, min_up=None):
         mol = Chem.MolFromSmiles(smiles) if smiles else None
         if mol is None:
             return '', ''
-        return (mm.score_key(smiles) or Chem.MolToInchiKey(mol)[:14]), rdMolDescriptors.CalcMolFormula(mol)
+        return (cc.key(smiles) or Chem.MolToInchiKey(mol)[:14]), rdMolDescriptors.CalcMolFormula(mol)  # cc.key == score_key (cached)
 
     sp = pd.read_parquet(test, columns=['molecule_id', 'adduct', 'precursor_mz'])
     sp['neutral'] = mm.neutral_mass(sp.precursor_mz, sp.adduct)
@@ -119,6 +119,123 @@ def check_identity(final_csv, test, run_dir, out_csv):
         print('k=0 identity vs replay_rerank:', same, '/', len(a))
 
 
+
+# ------------------------------------------------------------------------------------------- ceiling -----------------
+def row_scores(rows, neutral, scale=1.35):
+    """formula_consensus scores, re-implemented from evidence_order (verified against it in ceiling())."""
+    import math
+    from collections import Counter
+    fm = rr.load_reranker().__globals__['formula_mass']
+    formulas = Counter()
+    for i, row in enumerate(rows[:10]):
+        if row[0]:
+            formulas[row[0]] += 1 / math.sqrt(1 + i)
+    sc = []
+    for i, (formula, lsid, lpmid, lotus, npflags, src) in enumerate(rows):
+        mass = fm(formula)
+        ppm = abs(mass - neutral) / neutral * 1e6 if neutral and mass else None
+        ms = math.exp(-0.5 * (ppm / 5) ** 2) if ppm is not None else 0.5
+        docs = .46 * min(1., lpmid / 3.) + .31 * min(1., math.log1p(lotus) / 2.) + .13 * min(1., lsid / 5.) + \
+            .10 * min(1., int(src).bit_count() / 4.)
+        cons = formulas[formula] / sum(formulas.values()) if formulas and formula else 0.
+        sc.append(-math.log1p(i) + scale * (.75 * ms + .50 * cons + 1.10 * docs))
+    return sc
+
+
+MAX_SIGNAL = .75 + .50 + 1.10   # mass_score <= 1, consensus <= 1, docs <= 1
+
+
+def ceiling(final_csv, test, run_dir, source, k, labels, out_csv):
+    """Base misses whose truth is among the k extras: earliest rank reachable under the reranker's movement limits
+    (the extra gets the maximum possible signal, every other row keeps its actual score; an extra sits at index >= 25,
+    so rank-1 protection (winner index > 3 -> original leader stays first) caps it at rank 2), then the actual replay."""
+    A = run(final_csv, test, run_dir, source, k, out_csv)
+    L = pd.read_csv(labels)
+    if 'key' not in L:
+        cc.warm(list(L.smiles)); L['key'] = [cc.key(s) for s in L.smiles]
+    truth = dict(zip(L.molecule_id, L.key)); n = len(L)
+    ev = rr.load_reranker().__globals__['evidence_order']
+    # rebuild windows exactly as run() did
+    src = source_lists(run_dir, source)
+    S = pd.read_csv(final_csv, dtype=str, keep_default_na=False)
+    lists = {m: [s for s in v.split(';') if s] for m, v in zip(S.molecule_id, S.smiles)}
+    base_csv = out_csv.replace('.csv', '_k0.csv'); run(final_csv, test, run_dir, source, 0, base_csv)
+    B = pd.read_csv(base_csv, dtype=str, keep_default_na=False); B = dict(zip(B.molecule_id, B.smiles.str.split(';')))
+    R = pd.read_csv(out_csv, dtype=str, keep_default_na=False); R = dict(zip(R.molecule_id, R.smiles.str.split(';')))
+    rank = lambda lst, t: (lambda d: d.index(t) + 1 if t in d else 0)(cc.dedup([cc.key(s) for s in lst])[:25])
+    rows_out, best_rr, n_cand = [], 0.0, 0
+    for m in L.molecule_id:
+        rb = rank(B.get(m, []), truth[m]); ra = rank(R.get(m, []), truth[m])
+        rows_out.append(dict(molecule_id=m, base_rank=rb, retained_rank=ra))
+    T = pd.DataFrame(rows_out)
+    # earliest reachable rank for misses whose truth is an extra
+    import importlib.util
+    from rdkit import Chem
+    from rdkit.Chem import rdMolDescriptors
+    assets = rr.assets()
+    pool, = assets.rglob('casmi26-v2-pool/pool_meta.parquet')
+    annotation, = [p for p in assets.rglob('pubchemlite_annotations.parquet') if (p.parent / 'pool_lsid.npy').is_file()]
+    chem_file, = assets.rglob('casmi26-v4b-models/code/casmi/chem.py')
+    spec = importlib.util.spec_from_file_location('mm2', str(chem_file)); mm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mm)
+    sp = pd.read_parquet(test, columns=['molecule_id', 'adduct', 'precursor_mz'])
+    sp['neutral'] = mm.neutral_mass(sp.precursor_mz, sp.adduct); masses = sp.groupby('molecule_id').neutral.median().to_dict()
+    ident = lambda s: ((cc.key(s) or Chem.MolToInchiKey(Chem.MolFromSmiles(s))[:14]),
+                       rdMolDescriptors.CalcMolFormula(Chem.MolFromSmiles(s))) if Chem.MolFromSmiles(s) else ('', '')
+    catalogue = rr.load_reranker().__globals__['catalogue']
+    reach, verified = {}, 0
+    todo = {}
+    for m in T[T.base_rank == 0].molecule_id:
+        have = {cc.key(s) for s in lists[m][:25]}
+        ex, seen = [], set()
+        for s in src.get(m, []):
+            kk = cc.key(s)
+            if kk and kk not in have and kk not in seen:
+                seen.add(kk); ex.append(s)
+            if len(ex) == int(k):
+                break
+        if any(cc.key(s) == truth[m] for s in ex):
+            todo[m] = ex
+    ids_all = {s: ident(s) for m, ex in todo.items() for s in lists[m][:25] + ex}
+    pri_all = catalogue(pool, annotation, {x[0] for x in ids_all.values()} - {''})
+    for m in todo:
+        ex = todo[m]
+        hit = [i for i, s in enumerate(ex) if cc.key(s) == truth[m]]
+        win = lists[m][:25] + ex
+        ids = [ids_all[s] for s in win]
+        pri = pri_all
+        rows = [(f, *pri.get(kk, (0, 0, 0, 0, 0))) for kk, f in ids]
+        sc = row_scores(rows, masses.get(m))
+        o = sorted(range(len(rows)), key=lambda i: -sc[i])
+        if len(o) > 1 and o[0] != 0 and o[0] > 3:
+            o.remove(0); o.insert(0, 0)
+        verified += o == ev(rows, masses.get(m), 'formula_consensus', 1.35)
+        j = 25 + hit[0] if len(lists[m]) >= 25 else len(lists[m][:25]) + hit[0]
+        best = -np.log1p(j) + 1.35 * MAX_SIGNAL
+        others = [sc[i] for i in range(len(rows)) if i != j]
+        r_best = 1 + sum(x > best for x in others)
+        r_best = max(r_best, 2) if j > 3 else r_best          # rank-1 protection
+        reach[m] = min(r_best, 26)
+    T['reach_rank'] = T.molecule_id.map(reach)
+    rr_ = lambda r: np.where((r > 0) & (r <= 25), 1 / r.clip(lower=1), 0.0)
+    T['rr_base'] = rr_(T.base_rank); T['rr_ret'] = rr_(T.retained_rank)
+    T['rr_ceiling'] = np.where(T.reach_rank.notna() & (T.reach_rank <= 25), 1 / T.reach_rank.fillna(1e9), T.rr_base)
+    print(f'== {source} k={k}: base misses {int((T.base_rank == 0).sum())} | truth among the extras {len(reach)} '
+          f'(score re-implementation matches evidence_order on {verified}/{len(reach)})')
+    print('   earliest reachable ranks:', sorted(reach.values()))
+    print(f'   ceiling: sum of best-case RR {T.rr_ceiling.sum() - T.rr_base.sum():.3f} -> dMRR <= '
+          f'{(T.rr_ceiling.sum() - T.rr_base.sum()) / n:+.4f} over {n}')
+    g = T[(T.retained_rank > 0) & ((T.base_rank == 0) | (T.retained_rank < T.base_rank))]
+    l = T[(T.base_rank > 0) & ((T.retained_rank == 0) | (T.retained_rank > T.base_rank))]
+    print(f'   actual replay: dMRR {(T.rr_ret.sum() - T.rr_base.sum()) / n:+.4f} | new top-25 hits '
+          f'{int(((T.base_rank == 0) & (T.retained_rank > 0)).sum())} | displaced hits '
+          f'{int(((T.base_rank > 0) & (T.retained_rank == 0)).sum())} | improved {len(g)} worsened {len(l)} | '
+          f'rank-1 gained {int(((T.retained_rank == 1) & (T.base_rank != 1)).sum())} lost '
+          f'{int(((T.base_rank == 1) & (T.retained_rank != 1)).sum())}')
+    T.to_parquet(out_csv.replace('.csv', '_ceiling.parquet'), index=False)
+    return T
+
+
 if __name__ == '__main__':
     argv = sys.argv[1:]
     mu = None
@@ -127,5 +244,8 @@ if __name__ == '__main__':
     a = argv
     if a[0] == 'check':
         check_identity(*a[1:5])
+    elif a[0] == 'ceiling':
+        ceiling(*a[1:8])
     else:
         run(*a[:6], min_up=mu)
+

@@ -389,3 +389,21 @@ Artifacts: kaggle_out/v1fix_log (kernel log, submission_pipeline.log, eng_lists.
 - No resume possible (same reason as before) -> dhruvjyoti/casmi26-v66-pseudo-v1fix v2 pushed 2026-12-05 00:02 UTC.
 - v2fix (held-out) COMPLETED 23:21 UTC under the original budgets; outputs deliberately not fetched or scored until a rule
   is frozen on v1.
+
+## 2026-12-05 — Candidate-loss audit, INTERMEDIATE (failed v1fix v1 run; ICE dropped there; final lists pending)
+Stage compared: the top-25 list entering frozen cell 48 ("cell48"), not the final base. trace_stages.py / retain_extra.py.
+- Overlap by molecule: Engine 2 top-5 holds the truth for 191; 190 of them already have it in the cell48 top 25 (1
+  missing: m_939ec5, E2 rank 5). E2 rank 6-25: 33 -> 29 present / 4 missing; 26-40: 5 -> 4 / 1. Engine 2 can rescue
+  ~1 molecule, not dozens. E2 rank 1 but cell48 rank > 1: 13 (an ordering, not a retention, question).
+- cell48 misses 178: best observed upstream rank 1-5 for 10, 6-25 for 8, not seen in any saved upstream list for 160.
+  The 10: 8 PubChem rank 1-4 (7 of them GNPS ALKYLAMINES library) + m_939ec5 (E2 5) + ... ; ALL 8 PubChem ones sit in
+  the gated merge's lib_max >= 0.9 branch, where PubChem candidates are blocked entirely (frozen cell 43, LIB_TAU 0.9).
+- That branch on v1: 67 molecules (64 gnps2); main-list rank-1 correct 4/67, in top 25 17/67. Unblocking PubChem
+  top-1 there: 5 truths for 53 wrong extras (58 molecules); top-2: 7 for 111. Retaining PubChem top-1 everywhere:
+  5 for 89 wrong (94 molecules). A fingerprint-margin gate (fz_top - best_pool_fz) does not separate them.
+- Retention ceiling with the reranker's real movement limits (window 25+k, extras at index >= 25, rank-1 protection),
+  on the cell48 list as a stand-in for the final list:
+    PC k=1: 5 truths among extras, earliest ranks 4,4,6,6,7 -> ceiling dMRR <= +0.0023; actual replay +0.0005
+    PC k=3: 8 truths, ranks 4-7 -> ceiling <= +0.0035; actual +0.0006 (5 new top-25 hits, 0 displaced, 0 rank-1 change)
+    E2 k=3/5: 4 truths, ranks 4,4,4,9 -> ceiling <= +0.0021; actual +0.0006
+  score_key == compare_channels.key (195/195), so the cached key is used; k=0 still reproduces the replay 250/250.
