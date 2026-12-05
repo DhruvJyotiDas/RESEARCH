@@ -370,3 +370,22 @@ Artifacts: kaggle_out/v66_v1_err (log, baseline_submission.csv, eng_lists.json, 
   (same fix). v1 overlap: 0 in competition train (pseudo setup dropped 0 train spectra), MassSpecGym train 11, val 2.
 - Tools: miss_breakdown.py (metrics + generated / edit-only / neither / unknown buckets, last stage holding the truth,
   by source and overlap); checked on P3 (MRR 0.9030 = ensemble_ceiling value).
+
+## 2026-12-05 — v1fix v1 ERROR #2: ICE budget (frozen cell 48, second assertion); Engine 2 fix verified
+Artifacts: kaggle_out/v1fix_log (kernel log, submission_pipeline.log, eng_lists.json, pc_lists.json, baseline_submission.csv).
+- Engine 2 fix verified on the real run: 420 entries; the 418 previously covered are identical to the failed run's
+  (smiles, keys and every other field); m_140e54 / m_301ded = {smiles: [], fallback: 'zero_candidates'}. Cell 48's
+  coverage assertion passed.
+- New failure, same cell, next line: `assert _stage_meta['ice'].get('status') == 'ok'` -> status 'budget'. ICE got the
+  hidden-run budget of 5400 s (frozen cell 26) and scored 248 of 348 covered molecules (413 sent, 23,740 candidates,
+  42,523 predictions at 9.7/s; first chunks 900-990 s for 18-28 molecules). With status != ok the pipeline drops ICE and GL
+  completely (ICE/GL rerank molecules 0; CLAW "ICE NOT RUN | GL NOT RUN"). Not a processing bug: v1 is heavier than the
+  hidden test (where the assertion passes, i.e. ICE completes) — v2 completed under the same budget.
+- Fix (validation runner only; patch_validation_budget.py, after patch_engine2_fallback.py): ICE_BUDGET 5400 -> 10800 (a
+  cap) in frozen cell 26, and a V66AG cell after `PIPELINE_DONE = run_public_pipeline()` that shifts NB_T0 by ICE's
+  overrun beyond 5400 s, so the later session guards (8.0-8.8 h after NB_T0) see hidden-run time. Per-stage budgets
+  unchanged. patch_engine2_fallback.py refactored to patch_frozen(); regression: re-applied to the unpatched v1 notebook it
+  reproduces the v1fix v1 notebook exactly (38/38 cells).
+- No resume possible (same reason as before) -> dhruvjyoti/casmi26-v66-pseudo-v1fix v2 pushed 2026-12-05 00:02 UTC.
+- v2fix (held-out) COMPLETED 23:21 UTC under the original budgets; outputs deliberately not fetched or scored until a rule
+  is frozen on v1.
