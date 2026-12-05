@@ -407,3 +407,26 @@ Stage compared: the top-25 list entering frozen cell 48 ("cell48"), not the fina
     PC k=3: 8 truths, ranks 4-7 -> ceiling <= +0.0035; actual +0.0006 (5 new top-25 hits, 0 displaced, 0 rank-1 change)
     E2 k=3/5: 4 truths, ranks 4,4,4,9 -> ceiling <= +0.0021; actual +0.0006
   score_key == compare_channels.key (195/195), so the cached key is used; k=0 still reproduces the replay 250/250.
+
+## 2026-12-05 — Rank-1 disagreements, LIB_TAU replay, count reconciliation (INTERMEDIATE: cell48 list of failed v1fix v1)
+- Reconciliation: overlap table counts truths in RAW Engine 2 top 5 missing from cell48 (1: m_939ec5). retain_extra's
+  "E2 k=3/5" takes the first k NOVEL keys scanning the whole E2 list (skipping keys already in the list), which reaches
+  raw rank 8-17. Its 4 truths sit at raw E2 ranks 5, 8, 8, 8 (m_939ec5, m_a4853a, m_c4e2b5, m_f30e19). Both counts hold.
+- Rank-1 disagreements (E2 key-dedup top 1 != cell48 metric top 1): 203. E2 correct 13, cell48 correct 45, neither 145.
+  A blanket override nets -32 rank-1. By E2 pick's rank in cell48: r2 9/23/23 (E2/c48/neither), r3 2/6/17, r4 1/7/26,
+  r5 0/2/25, r>=6 1/7/54. Oracle ceiling for all 13: ~+0.018 MRR. Table: /home/user/data/trace/v1_prelim_r1_disagree.csv.
+- LIB_TAU branch opened (libtau_replay.py: cell 43 merge/promote verbatim on the 67 untouched molecules, applied to the
+  cell48 list as a stand-in): all 420 dMRR +0.0038 (rank-1 +1/-1, 8 improved / 8 worsened, 7 new top-25);
+  excluding GNPS-ALKYLAMINES* (64 molecules): dMRR -0.0012 (rank-1 0/-1, 1 improved / 6 worsened). The gain is the
+  alkylamine family -> BRANCH CLOSED, no threshold tuning.
+- Independent-signal swap test (r1_vote.py, rule pre-registered before outputs): per-spectrum ICEBERG and GLACIER
+  entropy similarities for both picks (sim_peaks.py now emits per-spectrum 'sims', the exact term score_molecule averages),
+  160/203 disagreements have a covered spectrum. ICE+GL count as ONE vote (same simulator family, both already inside
+  cell 41 / fusion, so not independent of cell48). Rule: E2 pick at cell48 rank 2, >= 2 covered spectra, both simulators
+  favour E2's pick on a strict majority of spectra -> swap. Result: 34 eligible (E2 5 / c48 18 / neither 11), 0 swaps,
+  dMRR 0.0000; null (per-spectrum label flips) net -1.5 [-4, +1].
+  Why: simulators favour E2's pick on only 3/160 (E2-correct 1/9). Mean per-spectrum sim(E2) - sim(c48): E2-correct
+  +0.010/+0.011 (ICE/GL), c48-correct -0.122/-0.139, neither -0.042/-0.046. The simulators already decided cell48's
+  leader; they protect cell48's correct answers (veto) but do not identify Engine 2's. Post-hoc relaxations
+  (mean diff >= 0 / -0.02 / -0.05) give E2:c48 1:3, 3:5, 3:9 -> none net-positive. No other per-spectrum signal is
+  saved (E2 exports only aggregated lists). RANK-1 SWAP CLOSED on the intermediate list; repeat counts on final v1.

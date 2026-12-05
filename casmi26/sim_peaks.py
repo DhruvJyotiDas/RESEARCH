@@ -61,9 +61,19 @@ def main():
                     pr = R.merge(parts) if len(parts) == len(R.SUM_CE) else None
                 per.append(None if pr is None else [np.asarray(pr[0]).round(5).tolist(), np.asarray(pr[1]).round(6).tolist()])
             P[c] = per
+        sims = {}                        # per-spectrum similarity, exactly the term score_molecule averages
+        for c in cands:
+            row = []
+            for (qm, qp, *_), pr in zip(plan, P[c]):
+                if pr is None:
+                    row.append(None); continue
+                pm, pp = R.prep_query(np.asarray(pr[0]), np.asarray(pr[1]), R.FLOOR, R.TOPK, R.POWER, R.ENTW)
+                s = R.entropy_sim(qm, qp, pm, pp, R.TOL, R.PPM)
+                row.append(float(s) if np.isfinite(s) else None)
+            sims[c] = row
         out[mid] = dict(plan=[dict(adduct=ad, instr=ins, ce_bucket=None if not np.isfinite(ceb) else float(ceb))
                               for _, _, ad, ins, ceb in plan],
-                        pred=P, score=R.score_molecule(plan, cands, pred.cache))
+                        pred=P, sims=sims, score=R.score_molecule(plan, cands, pred.cache))
         log(f'{mid}: {len(cands)} cands x {len(plan)} spectra')
         json.dump(out, open(a.out, 'w'))
     log('done', len(out), 'molecules; rdkit', rd, '| predictions', pred.n_pred, 'failed', pred.n_fail)
