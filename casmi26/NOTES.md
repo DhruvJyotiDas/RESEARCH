@@ -543,3 +543,16 @@ freq = edit log-odds + log #parents - log parent rank):
   masked (truth deleted before seeding; simulated omission) n=235 (gen 92): base 12/28/35, freq 13/34/43; outside
   alkylamines n=200 (gen 60): base 12/24/27, freq 4/14/19 (worse); NP-classified n=44 (gen 25): base 3/6/6, freq 4/10/13.
   Training overlap: none (v4 truths not in train). Gain is alkylamine-driven; not material outside -> no simulator time.
+
+### AI2 submission record (2026-12-05)
+- Kernel dhruvjyoti/casmi26-ai2-analog-insert **v1** (commit COMPLETE 19:10 UTC), rule analog_insert.py commit **bf306b1**
+  (sha256 a0b846cd4e5cbbab…), base = 59317895 config. Kaggle submission ID **59412103** (23:17 UTC), tag
+  `[k=casmi26-ai2-analog-insert v=1]`.
+- Behaviour that ran = frozen rule (InChIKey14 novelty check, rank-2 insert, no gates); notebook cell equals the offline
+  replay on v4. The tautomer "promotions" are a property of this rule under the metric key, not a notebook deviation.
+- Verification limitation: `kernels output` returned HTTP 429 on every attempt 18:20–23:00 UTC (other endpoints fine),
+  so submission.csv was NOT inspected as a file. Relied on the in-notebook asserts (unique IDs, unchanged ID set,
+  1..25 SMILES per list), which raise in a commit run; cell 32 writes analog_audit.csv unconditionally, so the silent
+  "skipped" path is not expected. IS_RERUN is not defined in the notebook, so an AI2 failure in the scoring rerun
+  raises (submission error) instead of falling back to the base — any such error would be terminal, not silent.
+- No fresh validation panel: v4 was used for diagnosis (design-time), v2 previously used. Limitation recorded.
