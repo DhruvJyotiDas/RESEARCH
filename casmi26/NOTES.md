@@ -430,3 +430,21 @@ Stage compared: the top-25 list entering frozen cell 48 ("cell48"), not the fina
   leader; they protect cell48's correct answers (veto) but do not identify Engine 2's. Post-hoc relaxations
   (mean diff >= 0 / -0.02 / -0.05) give E2:c48 1:3, 3:5, 3:9 -> none net-positive. No other per-spectrum signal is
   saved (E2 exports only aggregated lists). RANK-1 SWAP CLOSED on the intermediate list; repeat counts on final v1.
+
+## 2026-12-05 — v1fix v2 (validation run) ERROR at 8.81 h; final-list evaluation on the saved snapshots
+- Failure: the final V66AG cell asserts analog_cands.json; the analog channel was skipped by its session time guard
+  (8.23 h raw, 7.92 h after the 972 s validation clock shift). Also: tail rescue skipped (7.55 h, frozen-pipeline guard
+  sees the raw clock incl. the extra ICE time), p5tail Engine-1 rerun timed out, VT stopped at 126/420 (budget), agree
+  failed (no analog file). ICE completed 348/348 (status ok). All 420 ids present exactly once in every snapshot.
+  The v1 "final" is therefore a DEGRADED replay of the 0.521 pipeline (analog/agree/VT-full/p5tail/tail-rescue missing).
+- Stage chain on v1 (MRR / top1 / r@5 / r@25): cell48 input .4198/144/221/242; frozen 0.465 .4169/145/221/247;
+  V2 .4162; pre_dualsync .4224; pre_p5tail .4137; before_vt .4162; final .4137/138/222/249.
+  The LB ladder 0.465 -> 0.521 is NOT reproduced on v1 (flat to -0.006): v1 cannot validate the late stages.
+- Base (final + formula_consensus replay): MRR 0.4182, top1 141, r@5 221, r@25 249 (before_vt variant .4169).
+- Rank-1 disagreements on the base: 234 (E2 19 / base 50 / neither 165); E2 pick at base rank 2: 12/12/26. Of the 13
+  E2-correct at cell48, 10 still disagree with E2 correct, 3 fixed; 9 new E2-correct disagreements (late-stage demotions).
+- Pre-registered simulator vote (r1_vote.py, rule unchanged) on the base: 31 eligible (E2 10 / base 11 / neither 10),
+  5 swaps, rank-1 +4 / -0 / neither 1, dMRR +0.0048; label-flip null net -0.4 [-3,+2], P(>= +4) = 0.001.
+  Base-correct eligible: ICE favours E2 1/11, GL 0/11, both 0/11. Demoting stage of the 4 gains: apex_extlib (m_33bf08),
+  uniq (m_0b73b0, m_27df37), formula_consensus (m_aacdac). Standalone r1_rule.py reproduces it end to end with fresh
+  simulator runs (31 molecules, 253 predictions per model; CPU ICE 258 s / GL 42 s at 2 threads).
