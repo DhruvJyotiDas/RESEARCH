@@ -126,6 +126,9 @@ def chain(run, base, lab):
             p = paired(R[a0], R[tgt], ids)
             print(f"\nGAP 0.465 -> {tgt}: dMRR {p['dMRR']:+.4f} [{p['lo']:+.4f},{p['hi']:+.4f}] W->C {p['WC']} C->W {p['CW']} "
                   f"sign-test p(one-sided, gains) {sign_p(p['WC'], p['CW']):.3f}")
+        if 'sim_covered' in L:
+            cid = list(L[L.sim_covered].molecule_id); p = paired(R[a0], R[a1], cid)
+            print(f"SECONDARY gap on simulator-scorable n={len(cid)}: dMRR {p['dMRR']:+.4f} [{p['lo']:+.4f},{p['hi']:+.4f}] W->C {p['WC']} C->W {p['CW']}")
         for col in ('family', 'np_group'):
             print(f'\nGAP 0.465 -> base by {col}:'); print(family_split(L, R[a0], R[a1], col).to_string(index=False))
     # late-stage family concentration
@@ -160,6 +163,10 @@ def rule(base, dpk, lab, out):
     s0, s1 = summary(r0, ids), summary(r1, ids); p = paired(r0, r1, ids); n = len(ids)
     print(f"base : MRR@25 {s0['MRR']:.4f} | rank-1 {s0['top1']}/{n} = {s0['top1'] / n:.3f}")
     print(f"rule : MRR@25 {s1['MRR']:.4f} | rank-1 {s1['top1']}/{n} = {s1['top1'] / n:.3f}")
+    if 'sim_covered' in L:
+        cid = list(L[L.sim_covered].molecule_id); q = paired(r0, r1, cid); a, b = summary(r0, cid), summary(r1, cid)
+        print(f"SECONDARY (simulator-scorable, n={len(cid)}): MRR {a['MRR']:.4f} -> {b['MRR']:.4f} | rank-1 {a['top1']} -> {b['top1']} "
+              f"| dMRR {q['dMRR']:+.4f} [{q['lo']:+.4f}, {q['hi']:+.4f}] W->C {q['WC']} C->W {q['CW']}")
     print(f"swaps {len(swap)} | W->C {p['WC']} C->W {p['CW']} | dMRR {p['dMRR']:+.4f} paired 95% CI [{p['lo']:+.4f}, {p['hi']:+.4f}] "
           f"| sign test p = {sign_p(p['WC'], p['CW']):.4f}")
     net = p['WC'] - p['CW']; TN = max(3, math.ceil(0.01 * n))
@@ -167,12 +174,14 @@ def rule(base, dpk, lab, out):
     print(f'PRE-REGISTERED: (1) net {net} >= T(N={n}) = {TN}: {c[0]} | (2) C->W {p["CW"]} <= {max(2, math.floor(0.25 * p["WC"]))}: {c[1]} '
           f'| (3) sign p <= 0.05: {c[2]} | (4) CI lower > 0: {c[3]}  ==> {"PASS" if all(c) else "FAIL"}')
     fam = dict(zip(L.molecule_id, L.family)) if 'family' in L else {}
-    rows = [dict(molecule_id=m, family=fam.get(m, ''), old_rank=r0[m], new_rank=r1[m], key_A=cc.key(swap[m][0]),
+    rows = [dict(molecule_id=m, family=fam.get(m, ''), old_rank=r0[m], new_rank=r1[m],
+                 dMRR_contrib=round((rr(r1[m]) - rr(r0[m])) / n, 5), key_A=cc.key(swap[m][0]),
                  key_B=cc.key(swap[m][1]), truth=('A' if T[m] == cc.key(swap[m][0]) else 'B' if T[m] == cc.key(swap[m][1]) else 'neither'))
             for m in swap]
     D = pd.DataFrame(rows).sort_values(['truth', 'molecule_id'])
     D.to_csv(out.replace('.csv', '_changes.csv'), index=False)
     print('every changed prediction (rank-1 and rank-2 exchanged):'); print(D.to_string(index=False))
+    print('sum of contributions', round(D.dMRR_contrib.sum(), 5), '= dMRR', round(p['dMRR'], 5))
 
 
 if __name__ == '__main__':
