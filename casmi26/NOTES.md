@@ -448,3 +448,19 @@ Stage compared: the top-25 list entering frozen cell 48 ("cell48"), not the fina
   Base-correct eligible: ICE favours E2 1/11, GL 0/11, both 0/11. Demoting stage of the 4 gains: apex_extlib (m_33bf08),
   uniq (m_0b73b0, m_27df37), formula_consensus (m_aacdac). Standalone r1_rule.py reproduces it end to end with fresh
   simulator runs (31 molecules, 253 predictions per model; CPU ICE 258 s / GL 42 s at 2 threads).
+- Distinctive peaks on the v1 base (pre-registered MODEL both, EMIN 0.05, DELTA 0.10): 268 eligible, 24 swaps,
+  +9 / -0 / 15 neither, dMRR +0.0107; CE shuffled (cyclic within adduct/instrument, 121 multi-CE molecules): +7 / -0,
+  +0.0083. 8 of 9 gains in multi-CE molecules (MBH Eawag/MUI). r1_rule swaps are a strict subset (5 of 24).
+  SELECTED and frozen in FROZEN_RULE_v2.md (commit 16b03c9) before any v2 file was opened.
+- Final-list candidate-loss audit (v1 base): misses 171/420; best upstream rank top5 7, 6-25 6, not seen 158 (all 158
+  flagged untraceable because analog / outsider / P5 exports are missing in this run). Best-rank stage: PubChem 9,
+  E2 2, E1 1, GL 1; 12 never entered a top-25/40 list (PubChem lib_max>=0.9 block). Retention: PubChem top1 3 truths
+  for 99 wrong (0.97 per affected molecule); E2 top5 1 for 164.
+
+## 2026-12-05 — v2 single evaluation of the frozen rule (FAILED the declared criterion)
+- v2fix: 293 molecules, all stages completed in 4.02 h (analog 151 molecules, VT 293/293, agree ran).
+- Base (final + formula_consensus): MRR 0.1038, top1 17, r@5 45, r@25 69 (pre-replay 0.1035). Much harder panel.
+- Rule: 199 eligible (truth = B in 15, = A in 8), 31 swaps, +2 / -0 / 29 neither, dMRR +0.0034. CE shuffled: identical.
+- Criterion (gained - lost >= +3 and lost <= 2): NOT met (+2). -> no leaderboard slot. Not re-tuned.
+  (Non-pre-registered rows are not decision inputs.) Pooled v1+v2: 55 swaps, +11 / -0: safe but small, and v2 recall
+  of available rank-2 truths 2/15 vs v1 9/34.
