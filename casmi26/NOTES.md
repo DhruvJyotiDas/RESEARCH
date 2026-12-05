@@ -498,3 +498,48 @@ Frozen distinctive-peak rule (MODEL=both, EMIN=0.05, DELTA=0.10) on the base, ev
  m_f4368f; W->C 2->1 +0.00213 each: m_1ecf5d, m_23319d, m_36934e, m_8abd63, m_b6a181, m_ced62a, m_ee7d71;
  truth neither candidate (0): m_02ea46, m_06fa8c, m_41c6dc, m_ad9033, m_b90ca8, m_cd8bb8, m_daa4c4, m_dad451, m_dc3112.
  Rule record across holdouts: v1 (selection), v2 FAIL +2/-0, v4 FAIL +7/-5. Closed. Leaderboard slot NOT used.
+
+## 2026-12-05 (evening) — AI2 frozen + replay reconciliation; isomer-pair and edit-shortlist experiments
+### AI2 (frozen: analog_insert.py sha256 a0b846cd..., commit bf306b1)
+Analog channel's top-1 (analog_audit.csv top_smiles) inserted at rank 2 iff its InChIKey14 is not in the list; last
+step after formula_consensus; no direct gate / pred floor / share cap. Slot 2 and "new only" chosen after inspecting
+v4 and v2 (both are now development panels); no fresh holdout exists -> limitation recorded.
+Kernel dhruvjyoti/casmi26-ai2-analog-insert v1 = ABL1 (59317895) notebook cells 1-35 unchanged + one AI2 cell
+(fails closed in the rerun); internet off, same datasets/image/T4. Notebook cell == offline replay byte-for-byte (v4).
+Commit v1 COMPLETE 19:10 UTC (in-notebook asserts: unique IDs, ID set unchanged, 1..25 per list).
+Replay reconciliation (reconcile_ai2.py, per-molecule CSVs /home/user/data/ai2_reconcile_{v2,v4}.csv):
+"new" is judged by InChIKey14 (tautomer-sensitive) but the metric key is tautomer-insensitive, so an analog top-1 that
+is a tautomer of a list member is inserted and acts as a PROMOTION of that member to rank 2. The earlier report called
+these "moved up". Sums over all molecules:
+  v2 (n=293): entered 6 (+0.01024), truth promoted from within list 5 (ranks 12/20/15/2/13 -> 2; +0.00588), moved down
+  10 (-0.00154) => +0.01458 (= reported +0.0146). v4 (n=235): entered 8 (+0.01702), promoted 2 (+0.00188), moved down
+  24 (-0.00610) => +0.01280. Notebook behaviour = frozen rule; reporting error only.
+Trace of the 11 analog-only v4 misses (ai2_trace11.csv): existing pipeline uses analog only via the VT agreement cell;
+9 of 11 blocked there by direct >= 0.80, 1 by VT outside stratum, 1 by no VT key overlap. AI2 recovers the 5 at analog
+rank 1 (all GNPS alkylamine amides) at rank 2 = final rank; the 6 at analog ranks 2/2/2/4/14/31 are not eligible.
+Family source: v4 entries 7/8 alkylamine; v4 without alkylamines -0.0020 (200 mols); v2 gain from alkylamine +
+MULTIPLEX synthetic libraries; outside synthetic families ~0. GLI AN2 replay (direct<0.80 gate, pred>=-0.5, top 50 %,
+moves too): v4 6 lists, +0.0028; v2 2 lists, 0.0000. The genuine difference = AI2 acts on direct>=0.80 molecules.
+
+### Isomer pairs (isomer_coverage.py, iso_pairs.py)
+Coverage A (Enveda-180, competition key): 4,824,788 same-formula pairs sharing an (adduct, CE) condition over 172,962
+structures; replicate-backed (>=2 spectra per side under the shared condition) only 210 pairs / 282 structures / 135
+generic scaffold families -> "reproducibly distinguishing peaks" has almost no training support.
+Coverage B (base rank-1/rank-2 same-formula disputes with references for both finalists under the query's
+adduct+CE): v4 174 disputes -> Enveda-180 0 / all-train 0 both (13 one side); v2 240 -> 0 / 0 (5 one side).
+Exact-reference version: max gain 0 (panel truths and hidden truths are novel) -> CLOSED.
+Transferable model: 724 Enveda-180 pairs (one anchor per scaffold family; rival = nearest same-formula, median
+Tanimoto 0.34, i.e. easier than real disputes), [M+H]+ single CE, GLACIER predictions (2,896 examples, 41 min CPU).
+5-fold family-held-out accuracy: whole-spectrum GL similarity 0.903, distinctive rule (GL) 0.866, pairwise logistic
+0.905 (dominated by d_sim). On real disputes (threshold 0.5): v4 W->C 12 / C->W 18 (-0.0128); v2 8/0 (+0.0137, 7 of
+9 swaps' gains synthetic; outside synthetic 2/0); v1 (previously used for rule selection) 15/13 (+0.0024).
+Pooled 35/31 -> no transferable signal beyond whole-spectrum similarity (already used by ICE/GL fusion). CLOSED.
+
+### Edit shortlist (edit_shortlist.py; training edit frequency from 1,500 scaffold families, 533 supported descriptors)
+v4, seeds = base top-5, ~3.8k edits/molecule. Truth kept in shortlist @10/@50/@100 (baseline = parent rank + Tanimoto;
+freq = edit log-odds + log #parents - log parent rank):
+  natural base misses n=77 (truth generated 22): base 1/3/5, freq 6/12/15; outside alkylamines n=57 (gen 4): base 1/1/1,
+  freq 0/1/1; NP-classified n=8 (gen 5): base 1/1/1, freq 2/3/5.
+  masked (truth deleted before seeding; simulated omission) n=235 (gen 92): base 12/28/35, freq 13/34/43; outside
+  alkylamines n=200 (gen 60): base 12/24/27, freq 4/14/19 (worse); NP-classified n=44 (gen 25): base 3/6/6, freq 4/10/13.
+  Training overlap: none (v4 truths not in train). Gain is alkylamine-driven; not material outside -> no simulator time.
