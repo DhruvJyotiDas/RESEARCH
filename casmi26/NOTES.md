@@ -464,3 +464,37 @@ Stage compared: the top-25 list entering frozen cell 48 ("cell48"), not the fina
 - Criterion (gained - lost >= +3 and lost <= 2): NOT met (+2). -> no leaderboard slot. Not re-tuned.
   (Non-pre-registered rows are not decision inputs.) Pooled v1+v2: 55 swaps, +11 / -0: safe but small, and v2 recall
   of available rank-2 truths 2/15 vs v1 9/34.
+
+## 2026-12-05 — v4 holdout (235 mol): baselines, stage attribution, frozen rule (single evaluation per PREREG_V4.md)
+Run: kernel casmi26-v66-pseudo-v4 v1, real session 3.02 h, every stage applied, 0 errors. No stage exceeded an
+ORIGINAL cap or started past an ORIGINAL guard (frozen pipeline 2.06 h; ICE 1350 s/5400, GL 483 s/4000, N1 28 s/1200;
+tail rescue at 2.05 h/7.5 h, 4183 outside cands for 233 mol; P5 826 s/5400 at ~2.2 h; analog at 2.60 h/6.5 h, 159 mol,
+299 s; VT 235/235, 1254 s/6000, started ~2.7 h). => no gain below depends on the lifted budget.
+
+Baselines (MRR@25, rank-1/235, truth in top-25): 0.465 = 0.4781, 94, 154 | V66AG final = 0.4732, 94, 158 |
+0.521 base (final + formula_consensus) = 0.4686, 92, 158.
+GAP 0.465 -> base: dMRR -0.0095 [-0.0360, +0.0166], W->C 7 / C->W 9, sign p 0.77. Sim-scorable n=210: -0.0105
+[-0.0390, +0.0177]. NP-classified n=44: -0.0028 [-0.054, +0.050]; unclassified n=191: -0.0110.
+By source: MassBank -0.030 (109), GNPS-LIB -0.034 (41), NEXUS -0.007 (44), alkylamines +0.053 (35), DMIM +0.23 (5).
+Public +0.056 is NOT reproduced; offline the 0.521 stack is indistinguishable from (point estimate below) 0.465.
+
+Late stages (paired dMRR, 95% CI, rank-1 W->C/C->W):
+ n1c +0.0071 [+0.0007,+0.0149] 2/0 | n1c_dl1 +0.0023 [-0.0001,+0.0049] | dualsync +0.0038 [+0.0011,+0.0072] |
+ apex_extlib -0.0021 0/1 | p5tail -0.0008 | fr325 +0.0052 [+0.0011,+0.0097] | aprior -0.0006 | uniq 0 (7 sunk, no
+ rank effect) | NPX -0.0183 [-0.0315,-0.0073] 0/4 | npf -0.0001 | e180x(+support/analog; pre_support snapshot
+ absent) +0.0012 | VT -0.0036 [-0.0135,+0.0073] | agree 0 | formula_consensus -0.0046 [-0.0153,+0.0062] 2/4.
+ NPX concentration: entire loss on NP-unclassified truths (-0.0225 on 191; exactly 0.0000 on the 44 NP-classified);
+ all 4 C->W MassBank synthetic/environmental structures. An NP prior penalising non-NP truths is working as designed;
+ this result does not transfer to Enveda NP chemistry. v4 cannot validate NP-prior stages.
+ Recall: truth-in-top-25 is 154 at the 0.465 output and 158 at the end — 15 late stages add +4 recall; 77/235 (33%)
+ truths never enter the final top 25.
+
+Frozen distinctive-peak rule (MODEL=both, EMIN=0.05, DELTA=0.10) on the base, evaluated once:
+ 159 pairs eligible; 21 swaps; W->C 7, C->W 5; MRR 0.4686 -> 0.4729 (+0.0043 [-0.0106,+0.0191]); rank-1 92 -> 94;
+ sign p 0.387. Sim-scorable n=210: +0.0048 [-0.0119,+0.0214].
+ PRE-REGISTERED: net 2 < 3, C->W 5 > 2, p > 0.05, CI lower < 0 ==> FAIL (all four conditions fail).
+ 4 of the 7 gains are synthetic alkylamine amides; without that family: W->C 3, C->W 5.
+ Changes (old->new truth rank, dMRR contrib): C->W 1->2 -0.00213 each: m_1a3e85, m_b73211, m_bd7e4d, m_c45835,
+ m_f4368f; W->C 2->1 +0.00213 each: m_1ecf5d, m_23319d, m_36934e, m_8abd63, m_b6a181, m_ced62a, m_ee7d71;
+ truth neither candidate (0): m_02ea46, m_06fa8c, m_41c6dc, m_ad9033, m_b90ca8, m_cd8bb8, m_daa4c4, m_dad451, m_dc3112.
+ Rule record across holdouts: v1 (selection), v2 FAIL +2/-0, v4 FAIL +7/-5. Closed. Leaderboard slot NOT used.
