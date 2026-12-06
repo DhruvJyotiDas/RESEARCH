@@ -607,3 +607,14 @@ Code: ambig.py (library + all direct hits, CPU, 73 s build + 15 s/panel), amb_ev
   v2 41 lists, truth 10/41 (all synthetic), +0.0109; outside synthetic 0/4, -0.0003.
   v4 29 lists, truth 4/29, +0.0026 [-0.0028,+0.0088]; outside synthetic 2/19, +0.0010.
   Analog agreement identifies the right in-list candidate mostly in synthetic families; outside them ~1 in 10.
+
+## AI2 public score (2026-12-06 06:1x UTC)
+- 59412103 (casmi26-ai2-analog-insert v1, frozen analog_insert.py bf306b1 on the 59317895 config): **public 0.515**,
+  vs 0.521 base = **-0.006**. Scoring took ~7 h (PENDING 23:17 -> COMPLETE by 06:12 UTC), no error.
+- Offline panels predicted +0.0146 (v2) / +0.0124 (v4, official metric) but ~0 / -0.0020 outside the synthetic
+  alkylamine/MULTIPLEX families. The public test evidently behaves like the non-synthetic slice (or worse): the insertion
+  displaces answers at rank 2+ more than it adds new hits. Consistent with ABL3 (AN2 off) 0.520 ~ 0.521 and the
+  A/B split (insertion transfers poorly; promotion B affects too few lists to matter).
+- Decision: AI2 rejected. Working base stays **59317895 (0.521)**. Do not retry insertion variants (A, A+B, AI2-T)
+  on the LB; B alone (+0.0019/+0.0059 offline, 0 displaced) is too small to resolve on a public split.
+- Team best unchanged at 0.521; not in the top 300 rows of the public LB (leader 0.575; 300th row still > 0.521).
