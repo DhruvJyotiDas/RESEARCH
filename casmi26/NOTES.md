@@ -618,3 +618,30 @@ Code: ambig.py (library + all direct hits, CPU, 73 s build + 15 s/panel), amb_ev
 - Decision: AI2 rejected. Working base stays **59317895 (0.521)**. Do not retry insertion variants (A, A+B, AI2-T)
   on the LB; B alone (+0.0019/+0.0059 offline, 0 displaced) is too small to resolve on a public split.
 - Team best unchanged at 0.521; not in the top 300 rows of the public LB (leader 0.575; 300th row still > 0.521).
+
+## Paired library-retrieval benchmark (bench.py; CPU; 2026-12-06)
+Queries: LOTUS/NPAtlas natural products with a timsTOF / Q-TOF-class acquisition (>= 2 CEs, cut to <= 3 CEs low/mid/high
+like the test) and >= 1 reference of the same key+adduct in ANOTHER library. Copies excluded in both runs (identical
+peak hash or m/z set: 5,771 spectra on 1,434 molecules; near-copies score >= 0.995 & >= 90% peaks matched: 2,160 hits on
+1,019 queries, 2,137 of them truth-key). Present run = library minus query's own source acquisition minus copies;
+absent run = also minus every truth-key spectrum (competition key). Dev/eval split by generic Murcko family.
+- Eligible 2,866 molecules, 899 families (dev 1,536 / 458, eval 1,330 / 441); queries LC-ESI-QTOF 2,092, QTOF 617,
+  timsTOF 121 (enveda-np-examples only), other 36; independent reference spectra 83,213 (73,576 unique peak lists),
+  20,652 independent acquisitions; 2,499 molecules with refs in >= 2 other libraries.
+- Top guess differs between runs: dev 979/1,536, eval 874/1,330. Present leader correct: eval 874/991.
+- CE agreement vs best score (eval, held out; AUC correct vs wrong leader, family bootstrap):
+  present: s1 0.643, gap 0.818, support 0.666, agree 0.648; AUC(support)-AUC(s1) +0.023 [-0.034,+0.087],
+  AUC(agree)-AUC(s1) +0.006 [-0.066,+0.076] (dev had +0.073/+0.056: did NOT survive).
+  vs wrong leaders of both runs: s1 0.758, agree 0.635 -> agreement -0.122 [-0.181,-0.083]: convincing wrong siblings
+  agree across CEs about as often as correct hits (absent eval: 220/460 protected).
+- Rules at equal dev protection (72.4% of correct leaders), eval, swap ranks 1-2 when flagged:
+  agree: present protect 648/874, flag 65/117 wrong, challenger (runner-up = truth) wins 28, dRR/query -0.0350;
+  s1<0.882: flag 61/117, wins 19, -0.0237; gap<0.182: flag 83/117, wins 50, -0.0485. Absent run: library challenger
+  can never win (0 by construction); flags 240/460 (agree), 338/460 (s1), 184/460 (gap).
+- Absent gain on real 0.521 lists (v1/v2/v4, inspected): agree +0.0062/query, s1 +0.0044, gap +0.0011 (mean) ->
+  break-even present share 0.150 (agree), 0.156 (s1), 0.022 (gap).
+- Present-share calibration: visible test leader rate 61/400 = 0.15 (strong 10/400) vs benchmark absent 0.38
+  (timsTOF-only: present 0.99, absent 0.52) -> visible test looks even less matchable than reference-absent; implied
+  present share ~0 (estimate is confounded by novelty, but no sign of many present molecules).
+- Decision: the CE-agreement signal does not survive on held-out molecules, so NO full 0.521 replay. A flag rule is only
+  worth anything if the hidden test is ~all reference-absent, and then the gain is <= +0.006/query on inspected panels.
