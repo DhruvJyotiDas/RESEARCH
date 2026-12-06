@@ -653,3 +653,40 @@ absent run = also minus every truth-key spectrum (competition key). Dev/eval spl
   gap<0.182 flags 262, with runner 262 (gap is s1 when no runner, never < 0.182), displaced 179, promoted 50 -> -0.0485.
   Absent: agree 240 flags / 128 swaps, s1 338 / 140, gap 184 / 184; 0 displaced, 0 promoted. Earlier "flagged correct
   226" counted flags, not executed swaps (121). Break-even shares unchanged (0.150 / 0.156 / 0.022). Agreement rule closed.
+
+## 2026-12-06 (evening) — 0.526 reproduction (Track 1) and new-scorer rank-1 diagnostic (Track 2)
+### Track 1: fork of the public 0.526 code
+- Attached "casmi26-0-522-explained-ice-gl-rank-1-lock" v20 == jnliang/casmi-e160-0524-strat-keep1-6p-h1n1
+  (Kaggle current_version_number 2 at 18:40 UTC; a newer run of theirs was QUEUED): all 39 code cells byte-identical.
+- Our fork dhruvjyoti/casmi26-fork-0526-h1n1 v1 (pushed 18:5x UTC), notebook sha256 373dbb42de22dc18…, metadata = theirs
+  (23 datasets, kernel source popwenman/casmi26-scorer-train-v80, same docker sha, T4, internet off, private).
+- Dataset versions at push (Kaggle cannot pin): scorer-v10-fwdfrag v2 (2026-12-02), v11-isomercross v1 (12-03),
+  v9-fwdfrag v1 (12-01), v7-crossphys v1 (12-01), v7-xinst v2 (11-30), glacier v1, iceberg v1, vt0 v1, vtlp v2,
+  vtpid v1, extlib-gnps-full v1, pubchem-popularity-prior v13, attributed-v4g-reproduction-assets v9, rdkit wheel v1.
+  v20's own pinned datasetVersion ids are in the uploaded notebook metadata.
+- Code checks (cell 35 decoded as text, not executed): V10 = final + best_validation (2 ckpts, mean); V11 = 0.6 best_val +
+  0.4 final; V9 / CrossPhys(V7-G-XInst final) single; fusion KEEP1 (ranks 2-25 only, assert rank 1 unchanged);
+  pos weights ICE .25 GL .25 V10 .22 V9 .10 CP .10 V11 .08, neg V10 .48 V9 .22 CP .16 V11 .14; commit run limited to 12
+  molecules (not rerun); rerun fails closed.
+- NIST trace of the four new scorers: no training kernel public, dataset descriptions empty. Evidence: kit docstrings
+  ("trained ... inside train.parquet"), checkpoint metadata (val sets TimNP-CV-500, enp206 = enveda-np-examples,
+  val1000, mw300; neg_source strict_same_formula_first_train_ids_only; final ckpts 'full_refit'). train.parquet
+  ingest_lib has no NIST library. Conclusion: no evidence of NIST; not independently verifiable (author metadata only).
+- All 12 checkpoints load with torch weights_only=True; kits = torch/numpy/rdkit only (no I/O, exec or network).
+
+### Track 2: new scorers at the protected rank-1 decision (newscore.py / newscore_eval.py)
+CPU port of cell 35 sections 3A-3D on the actual 0.521 base (ABL1) top 25 of v1/v2/v4 (948 molecules, 23.4k candidates;
+labels joined afterwards). Leader = base rank 1; rivals = same-formula members of the top 25 (the only candidates the
+fusion can exchange); challenger = rival with max sum lam*z (notebook weights; ICE/GL not scored).
+gain = scorers prefer the correct challenger over a wrong leader; loss = prefer a wrong challenger over a correct leader.
+| polarity class | panel | n | with rivals | gain | loss | neither correct, swap |
+|---|---|---|---|---|---|---|
+| positive-only | v1 / v2 / v4 | 271 / 273 / 155 | 249 / 260 / 148 | 19 / 9 / 13 | 22 / 3 / 25 | 137 / 175 / 69 |
+| positive-only | pooled | 699 | 657 | **41** | **50** | 381 |
+| negative-containing | v1 / v2 / v4 | 145 / 19 / 80 | 130 / 19 / 72 | 10 / 3 / 2 | 22 / 5 / 12 | 59 / 10 / 33 |
+| negative-containing | pooled | 244 | 221 | **15** | **39** | 102 |
+Outside alkylamine/MULTIPLEX: positive-only 25 / 50, negative-containing 15 / 39 (v2's positive net comes from synthetic
+libraries: outside them 2 / 3). Single scorers pooled (pos; neg): V10 44/46; 12/38 — V9 42/58; 20/38 — CP 38/78; 9/46 —
+V11 24/75; 13/51. With the base-rank z included (rerank_multi as if unlocked, ICE/GL absent) rank 1 never moves (0/0).
+Net at rank 1 if unlocked: 56 gains vs 89 losses (outside synthetic 40 vs 89). The KEEP1 lock is necessary; the new
+scorers' value (if any) is confined to ranks 2-25. Caveat: panel spectra are not all timsTOF; v1/v2/v4 are dev panels.
