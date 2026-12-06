@@ -172,7 +172,9 @@ def verify():
     hi = [nat[i] for _, i in sizes[-10:]]
     mid = [nat[i] for i in rng.choice([i for _, i in sizes[:-10]], 10, replace=False)]
     sample = mid + hi
-    prepare(all_children_smiles(sample, nb))
+    sm = all_children_smiles(sample, nb)
+    prepare(sm)
+    okeys(list(sm))                                    # exact key for every child of the sample (parallel, cached)
     print(f'[verify] sample 20 natural misses (10 ordinary, 10 highest edit count: '
           f'{[s for s, _ in sizes[-10:]]}) | prepared {time.time() - t0:.0f}s', flush=True)
     # ---- 1. label invariance: hide / swap the answer; ranked output must be identical
