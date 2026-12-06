@@ -307,7 +307,10 @@ def score_v11(jobs, C):
     return {m: {s: (d[s] / ws[m][s] if ws[m][s] > 0 else None) for s in d} for m, d in sm.items()}
 
 
-def score(tag, limit=None):
+CH = 40
+
+
+def score(tag, limit=None, chunk=None):
     t0 = time.time()
     torch.set_num_threads(int(os.environ.get('NS_THREADS', '2')))
     base, tq = PANELS[tag]
@@ -324,6 +327,11 @@ def score(tag, limit=None):
             jobs.append((m, cs, spec_rows(q[m])))
     if limit:
         jobs = jobs[:int(limit)]
+    if chunk is not None:                              # resumable chunks of CH molecules
+        jobs = jobs[chunk * CH:(chunk + 1) * CH]
+        dst = f'{OUT}/chunks/{tag}_{chunk:03d}.parquet'
+        if os.path.exists(dst) or not jobs:
+            return
     C = Caches({s for _, cs, _ in jobs for s in cs})
     print(f'[{tag}] molecules {len(jobs)}, candidates {sum(len(c) for _, c, _ in jobs)}, caches {time.time() - t0:.0f}s', flush=True)
     res = {}
@@ -338,10 +346,25 @@ def score(tag, limit=None):
                              pol='pos' if pols == {1} else ('neg' if pols == {-1} else ('mixed' if pols else 'none')),
                              **{k: res[k].get(m, {}).get(s) for k in res}))
     os.makedirs(OUT, exist_ok=True)
-    pd.DataFrame(rows).to_parquet(f'{OUT}/scores_{tag}{"_smoke" if limit else ""}.parquet', index=False)
+    if chunk is not None:
+        os.makedirs(f'{OUT}/chunks', exist_ok=True)
+        pd.DataFrame(rows).to_parquet(dst + '.tmp', index=False); os.replace(dst + '.tmp', dst)
+    else:
+        pd.DataFrame(rows).to_parquet(f'{OUT}/scores_{tag}{"_smoke" if limit else ""}.parquet', index=False)
     print(f'[{tag}] done {time.time() - t0:.0f}s', flush=True)
 
 
 if __name__ == '__main__':
     if sys.argv[1] == 'score':
         score(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    elif sys.argv[1] == 'worker':                      # worker i of n: chunks i, i+n, ... over all panels
+        i, n = int(sys.argv[2]), int(sys.argv[3])
+        todo = [(t, c) for t, nm in (('v4', 235), ('v2', 292), ('v1', 416)) for c in range((nm + CH - 1) // CH)]
+        for t, c in todo[i::n]:
+            score(t, None, c)
+    elif sys.argv[1] == 'merge':
+        import glob
+        for t in ('v1', 'v2', 'v4'):
+            fs = sorted(glob.glob(f'{OUT}/chunks/{t}_*.parquet'))
+            pd.concat([pd.read_parquet(f) for f in fs]).to_parquet(f'{OUT}/scores_{t}.parquet', index=False)
+            print(t, len(fs), 'chunks')
