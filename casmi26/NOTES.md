@@ -556,3 +556,29 @@ freq = edit log-odds + log #parents - log parent rank):
   "skipped" path is not expected. IS_RERUN is not defined in the notebook, so an AI2 failure in the scoring rerun
   raises (submission error) instead of falling back to the base — any such error would be terminal, not silent.
 - No fresh validation panel: v4 was used for diagnosis (design-time), v2 previously used. Limitation recorded.
+
+### Direct-match ambiguity experiment (2026-12-06; development work, v1/v2/v4 all previously inspected)
+Code: ambig.py (library + all direct hits, CPU, 73 s build + 15 s/panel), amb_eval.py. Data: /home/user/data/amb.
+- Runner-up scores were never saved (only the scalar `direct`), so all direct hits were regenerated with the notebook's
+  exact matching (same adduct, prec tol, mass check, modcos, >= 4 matched peaks) on train minus each panel's exclusions.
+  Recomputed direct == saved direct on 151/151 (v2) and 159/159 (v4) analog-dumped molecules.
+- v1 has no analog dump (pre-V66AG run): v1 gives the cutoffs only. Strong (direct >= 0.80) with known gap n=71:
+  small <= 0.3807 < middle <= 0.6433 < large.
+- Central result: among strong matches the library winner is right 1/94 (v1), 0/99 (v2), 0/46 (v4), and the truth key is
+  among the hits 0 times on v2/v4. Panels exclude truths from the library by construction, so a "strong" match is
+  always a near neighbour. The gap cannot predict library errors here (no variance) - the panels cannot measure
+  library correctness at all; only the hidden test can.
+- Disagreements (library winner != analog winner), lib right / analog right / neither, by gap group:
+  v2 small 22: 0/5/17, middle 18: 0/5/13, large 18: 0/5/13, unknown 17: 0/6/11.
+  v4 small 13: 0/3/10, middle 12: 0/5/7, large 5: 0/1/4, unknown 10: 0/4/6.
+  Outside alkylamine+MULTIPLEX: v2 4 disagreements, analog right 1; v4 11, analog right 1. Gap does not predict analog
+  correctness either. 93 % (v2) / 76 % (v4) of strong matches are synthetic-family molecules.
+- Targeted replay AI2-T (AI2 action only on strong & small gap): v2 10 lists changed, 0 entries, 2 moved down,
+  dMRR -0.0003; v4 8 lists, 1 entry (rank 2), 2 moved down, +0.0020. Unconditional AI2: v2 +0.0146, v4 +0.0128.
+  AI2's gain sits outside the small-gap group. AI2-T is CLOSED.
+- v2 row reconciliation (ai2_reconcile_v2.csv; rank recomputation matches 293/293, baseline = v2_base_abl1.csv, MRR
+  0.10381 -> 0.11839): 6 entries (+0.01024), 4 truths promoted from within the list because the inserted structure had a
+  new InChIKey14 but an existing metric key (+0.00588), 10 moved down (-0.00154), 2 changed lists with unchanged truth
+  rank. 7 inserts were key-duplicates in total (4 truth, 1 truth already at rank 2, 2 non-truth). Explanation supported:
+  different structure key (InChIKey14 vs tautomer-insensitive metric key) -> promotions; not a baseline mismatch. The
+  earlier note's "5 promotions" was a miscount; the correct count is 4 (same dMRR).
