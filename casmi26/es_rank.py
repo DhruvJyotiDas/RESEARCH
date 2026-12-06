@@ -82,7 +82,7 @@ def raw_children(lst, nb, exclude):
 
 
 COLS = ['key', 'smiles', 'prank', 'sim', 'n_par', 'edit_lo', 'members',
-        's_base', 's_par', 's_freq', 'r_base', 'r_par', 'r_freq']
+        's_base', 's_par', 's_freq', 'tb', 'r_base', 'r_par', 'r_freq']
 
 
 def _empty():
@@ -125,8 +125,9 @@ def shortlist(lst, nb, lo, prior, mode='fast', exclude=frozenset()):
     C['s_base'] = -np.log(C.prank) + 0.01 * C.sim
     C['s_par'] = C.s_base + np.log(C.n_par)
     C['s_freq'] = C.s_par + C.edit_lo
+    C['tb'] = C.members.str.split('|').str[0]          # tie-break on smallest member ik14: identical in fast/exact mode
     for s in ('base', 'par', 'freq'):
-        C = C.sort_values(['s_' + s, 'key'], ascending=[False, True], kind='mergesort')
+        C = C.sort_values(['s_' + s, 'tb'], ascending=[False, True], kind='mergesort')
         C['r_' + s] = np.arange(1, len(C) + 1)
     return C.sort_values('r_base').reset_index(drop=True)
 
