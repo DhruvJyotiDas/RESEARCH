@@ -11,6 +11,7 @@ submission download 403), so the competition commit is not audited.
 """
 import json
 import os
+import time
 import pickle
 import sys
 from multiprocessing import Pool
@@ -59,13 +60,21 @@ def _both(s):
     return s, (_official(s), _hac(s))
 
 
+def _dump():
+    pickle.dump(OK, open(CACHE + '.tmp', 'wb')); os.replace(CACHE + '.tmp', CACHE)
+
+
 def warm(smiles):
     todo = sorted({s for s in smiles if s and s not in OK})
     if todo:
+        t0 = time.time()
         with Pool(4) as pool:
-            for s, v in pool.imap_unordered(_both, todo, chunksize=64):
+            for i, (s, v) in enumerate(pool.imap_unordered(_both, todo, chunksize=64), 1):
                 OK[s] = v
-        pickle.dump(OK, open(CACHE + '.tmp', 'wb')); os.replace(CACHE + '.tmp', CACHE)
+                if i % 25000 == 0:                     # checkpoint: a killed run resumes from the cache
+                    _dump()
+                    print(f'[keys] {i:,}/{len(todo):,} {time.time() - t0:.0f}s', flush=True)
+        _dump()
     print(f'[keys] computed {len(todo):,}, cached {len(OK):,}', flush=True)
 
 
