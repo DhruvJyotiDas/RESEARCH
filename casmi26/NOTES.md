@@ -582,3 +582,28 @@ Code: ambig.py (library + all direct hits, CPU, 73 s build + 15 s/panel), amb_ev
   rank. 7 inserts were key-duplicates in total (4 truth, 1 truth already at rank 2, 2 non-truth). Explanation supported:
   different structure key (InChIKey14 vs tautomer-insensitive metric key) -> promotions; not a baseline mismatch. The
   earlier note's "5 promotions" was a miscount; the correct count is 4 (same dMRR).
+
+### Official metric check + duplicate audit + AI2 split (2026-12-06; development work on v1/v2/v4)
+- Pulled the official metric (kaggle kernels pull metric/casmi-mean-reciprocal-rank; evaluation page). Two differences
+  from our local evaluator: rank = RAW position in the submitted list (duplicates occupy slots; no dedup), and the key
+  strips stereo BEFORE tautomer canonicalization (RDKit pinned 2026.03.3 = our local version). The solution field may
+  hold several comma-separated accepted SMILES. dupaudit.py reimplements it (incl. the heavy-atom gate);
+  cache /home/user/data/official_keys.pkl.
+- Base (0.521 config) under the official metric equals the local numbers: v1 0.4182, v2 0.1038, v4 0.4686.
+- Duplicate audit of the base: 0 molecules with a repeated official key on v1 (420), v2 (293), v4 (235); 0 redundant
+  slots; 0 failed key conversions. Dedup replay and dedup+tail-fill replay: no list changes, dMRR 0 (closed).
+  Visible-test 0.521 lists unavailable (kernel output 429; submission download 403) -> not audited.
+- Frozen AI2 itself CREATES duplicates: it fires on InChIKey14 novelty, so a tautomer/stereo variant of a list member is
+  inserted while the member stays further down (v2 7 lists, v4 6). Under the official metric that copy occupies a slot:
+  AI2 v4 official +0.0124 (local estimate was +0.0128), v2 +0.0146 (unchanged). The submitted 59412103 has this.
+- AI2 split (same base, rank 1 fixed), official dMRR, all / outside alkylamine+MULTIPLEX:
+  v2 A insert-iff-key-absent: 75 lists, 6 entries (all rank 2), 10 down, +0.0087 / -0.0001 (4 lists)
+     B promote existing key to rank 2 (when AI2 fires): 6 lists, 4 truths up, 0 down, +0.0059 / 0 (0 lists)
+     A+B: +0.0146 / -0.0001
+  v4 A: 112 lists, 8 entries (rank 2), 24 down, +0.0109 [-0.0005,+0.0238] / -0.0039 (95 lists, 1 entry, 22 down)
+     B: 4 lists, 1 truth up, 0 down, +0.0019 / +0.0019 (2 lists)
+     A+B: +0.0128 / -0.0020  (A+B >= frozen AI2 on both panels: it never wastes a slot on a duplicate)
+- Diagnostic B' (promote the analog top-1 key whenever it already sits at rank >= 3, regardless of AI2 firing):
+  v2 41 lists, truth 10/41 (all synthetic), +0.0109; outside synthetic 0/4, -0.0003.
+  v4 29 lists, truth 4/29, +0.0026 [-0.0028,+0.0088]; outside synthetic 2/19, +0.0010.
+  Analog agreement identifies the right in-list candidate mostly in synthetic families; outside them ~1 in 10.
