@@ -645,3 +645,11 @@ absent run = also minus every truth-key spectrum (competition key). Dev/eval spl
   present share ~0 (estimate is confounded by novelty, but no sign of many present molecules).
 - Decision: the CE-agreement signal does not survive on held-out molecules, so NO full 0.521 replay. A flag rule is only
   worth anything if the hidden test is ~all reference-absent, and then the gain is <= +0.006/query on inspected panels.
+- Swap reconciliation from per-query rows (leaders_{present,absent}.parquet). A swap executes only when the flagged leader
+  has a runner-up; displaced = flagged correct leader with a runner-up (-0.5 each); promoted = runner-up is the truth
+  (+0.5 each). 0.5*(promoted - displaced)/n reproduces every reported dRR exactly. Eval (n 1,330), present:
+  agree flags 291, with runner 169, swaps 169, displaced 121, promoted 28 -> -0.0350;
+  s1<0.882 flags 321, with runner 122, swaps 122, displaced 82, promoted 19 -> -0.0237;
+  gap<0.182 flags 262, with runner 262 (gap is s1 when no runner, never < 0.182), displaced 179, promoted 50 -> -0.0485.
+  Absent: agree 240 flags / 128 swaps, s1 338 / 140, gap 184 / 184; 0 displaced, 0 promoted. Earlier "flagged correct
+  226" counted flags, not executed swaps (121). Break-even shares unchanged (0.150 / 0.156 / 0.022). Agreement rule closed.
