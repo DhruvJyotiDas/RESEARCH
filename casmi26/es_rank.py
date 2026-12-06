@@ -81,10 +81,18 @@ def raw_children(lst, nb, exclude):
     return seeds, kept, ch
 
 
+COLS = ['key', 'smiles', 'prank', 'sim', 'n_par', 'edit_lo', 'members',
+        's_base', 's_par', 's_freq', 'r_base', 'r_par', 'r_freq']
+
+
+def _empty():
+    return pd.DataFrame(columns=COLS)
+
+
 def shortlist(lst, nb, lo, prior, mode='fast', exclude=frozenset()):
     seeds, kept, ch = raw_children(lst, nb, exclude)
     if not ch:
-        return pd.DataFrame(columns=['key', 'smiles', 'prank', 'sim', 'n_par', 'edit_lo', 'members'])
+        return _empty()
     list_keys = {k for _, k in kept if k}
     list_sk = {_SK.get(s) or skeleton(s) for s, _ in kept}
     sfp = {r: _FP.get(s) for r, (s, _) in enumerate(seeds, 1)}
@@ -112,6 +120,8 @@ def shortlist(lst, nb, lo, prior, mode='fast', exclude=frozenset()):
                        max(lo.get(d, prior) for d in v['descs']), '|'.join(sorted(v['members'])))
                       for k, v in merged.items()],
                      columns=['key', 'smiles', 'prank', 'sim', 'n_par', 'edit_lo', 'members'])
+    if not len(C):                                     # every child collapsed onto a listed key
+        return _empty()
     C['s_base'] = -np.log(C.prank) + 0.01 * C.sim
     C['s_par'] = C.s_base + np.log(C.n_par)
     C['s_freq'] = C.s_par + C.edit_lo
