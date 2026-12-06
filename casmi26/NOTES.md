@@ -690,3 +690,21 @@ libraries: outside them 2 / 3). Single scorers pooled (pos; neg): V10 44/46; 12/
 V11 24/75; 13/51. With the base-rank z included (rerank_multi as if unlocked, ICE/GL absent) rank 1 never moves (0/0).
 Net at rank 1 if unlocked: 56 gains vs 89 losses (outside synthetic 40 vs 89). The KEEP1 lock is necessary; the new
 scorers' value (if any) is confined to ranks 2-25. Caveat: panel spectra are not all timsTOF; v1/v2/v4 are dev panels.
+
+### Edit shortlist on real omissions — final (es_rank.py; fast key verified == exact key on 20 misses)
+Verification: label invariance 20/20 identical ordered tables; fast vs exact competition key 20/20 identical unique
+counts, parent support and ordered top 10/50/100 for all three rankings (after fixing a key-string tie-break that
+differed between modes; tie-break now = smallest member ik14).
+Natural misses (truth absent from 0.521 top 25), @50 parent rank / parent support / edit frequency:
+- v1: of 171, generated 49, kept 14 / 18 / 26; v2: of 224, generated 89, kept 32 / 41 / 36; v4: of 77, generated 22,
+  kept 3 / 10 / 10. Pooled (472 distinct truths): generated 160, kept 49 / 69 / 72 (@10 18/35/38, @100 75/86/98).
+- Outside alkylamine + MULTIPLEX: v1 119 -> generated 4, kept 2/3/1; v2 17 -> 1, 0/0/1; v4 57 -> 4, 1/1/0.
+  Pooled 193 -> generated 9 (4.7 %), kept 3 / 4 / 2 @50 (@100 3/4/3).
+- vs parent rank @50: support +24 / -4 (non-syn +1 / -0); frequency +48 / -25 (non-syn +1 / -2).
+- Second parent: truth >= 2 parents 36/160 reachable (0.225) vs 0.014 of candidates (non-syn 4/9).
+Masked (simulation, separate): pooled 476 -> generated 233, kept 79 / 130 / 98 @50; non-syn 412 -> 176, 68 / 103 / 66.
+Optimistic ceiling (surviving natural misses inserted at rank 2, best = frequency @50): v1 +0.031, v2 +0.061, v4 +0.021
+overall, but non-syn +0.0012 / +0.0017 / 0.0000; cost 50 candidates x every eligible query (21,000 / 14,650 / 11,750).
+Decision: all retained recall is alkylamine/MULTIPLEX synthetic chemistry (not the hidden NP test); outside it one-edit
+neighbours of the top 5 reach 9 of 193 answers. Shortlist does not earn simulator/GPU time. Stopped before GPU stage.
+The binding constraint for natural products is generation reach (one edit from the top 5), not shortlist ranking.
