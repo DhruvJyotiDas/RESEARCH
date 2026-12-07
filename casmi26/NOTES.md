@@ -714,3 +714,18 @@ Commit v1 COMPLETE (queued ~5 h). Audit e160_0524_strat_k1_6p_h1n1_audit.json: s
 n_v11_seeds 2, step6_keep1 True, n_5p_r1_moved 0, V10/V9/CP/V11 scored 12 (smoke limit), ICE/GL 11, gl_policy H1N1,
 pos lams .25/.25/.22/.10/.10/.08, neg .48/.22/.16/.14, AN2 eligible 52 chosen 26 (not live in commit).
 Submitted unchanged: Kaggle submission **59469723** (02:15 UTC), tag `[k=casmi26-fork-0526-h1n1 v=1]`. Comparison: 59317895 (0.521).
+
+## Universe audit of the 193 outside-family misses (universe_audit.py, 2026-12-07)
+Misses = truth not in base top 25, outside alkylamine/MULTIPLEX, pooled v1/v2/v4.
+- 103/193 are label artefacts (salt/hydrate/[2H]/charged label; precursor m/z computed from the salt form). Unwinnable. Plus
+  3 more in bucket A not caught by the '.' rule: 2 Selleckchem covalent `[O][Na]` salts, 1 Cr siderophore complex.
+- 100/193 parent structures appear in competition train (panel-construction leak; panels overstate difficulty there).
+- 90 clean misses: A absent from all indexes 29 (26 after the 3 extra artefacts; 11 of them are one BAFG sulfonated
+  polyacrylonitrile oligomer series), B mass/adduct 3, C reached a scorer 15, D in pool not exported 1,
+  E in PubChem tier / NP table but not in the 710k Engine-2 pool 42.
+- E: 25 Eawag, 11 Qingdao; PubChem formula bucket median 355 (IQR 158-3728); literature-count rank median 25
+  (<=10: 18, <=50: 28); formula already in base top1/5/25 = 24/29/35.
+- Measured parents (one analog edit, independent library): A 3, E 9, C 2.
+- "Absent" = absent from our PubChem tier subset, not necessarily from full PubChem.
+Decision: retrieval-source expansion (PubChem bucket beyond the pool, literature-ranked) > generation. Ceiling is
+E/948 = 0.044 recall, realistic MRR gain far lower since only ~18 are top-10 by literature within buckets of ~355.
