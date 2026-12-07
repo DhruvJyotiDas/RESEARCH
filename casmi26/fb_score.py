@@ -25,7 +25,7 @@ import newscore as ns
 from fb_pilot import ADDUCT, PANEL, split, ik14
 
 OUT = '/home/user/data/fb/scores'
-CH = 4
+CH = int(os.environ.get('FB_CH', '4'))
 
 
 def spectra():

@@ -112,6 +112,8 @@ def main():
     res, disc = [], []
     for mode in modes:
         fs = sorted(glob.glob(f'{D}/fb/scores/{name}_{mode}_top5_*.parquet'))
+        if name == 'pilot_ids':                           # OOM re-run of the missing chunks, one molecule per chunk
+            fs += sorted(glob.glob(f'{D}/fb/scores/pilot_rest_{mode}_top5_*.parquet'))
         if not fs:
             continue
         X = pd.concat([pd.read_parquet(f) for f in fs])
