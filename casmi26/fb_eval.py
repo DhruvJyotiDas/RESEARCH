@@ -80,8 +80,12 @@ def fork_order(base, sc, pol):
     return out
 
 
-def act(lst, g, M):
-    """Insert at rank 2 the eligible outsider (beats all finalists of its formula under M)."""
+MARGINS = (0.0, 0.5, 1.0, 1.5)                            # pre-registered before the shuffled control was read
+
+
+def act(lst, g, M, margin=0.0):
+    """Insert at rank 2 the eligible outsider: beats all finalists of its formula under M by `margin` (in SDs of M
+    within that formula group; margin 0 == plain 'beats every finalist')."""
     inb = g.base_rank.notna().values
     best = None
     for f, idx in g.groupby('formula').indices.items():
@@ -89,9 +93,10 @@ def act(lst, g, M):
         out = [i for i in idx if not inb[i]]
         if not fin or not out:
             continue
-        bar = np.nanmax(M[fin])
+        Z = dict(zip(idx, np.nan_to_num(z(M[idx]), nan=-1e9)))
+        bar = max(Z[i] for i in fin)
         j = max(out, key=lambda i: M[i])
-        if M[j] > bar + 1e-12:
+        if Z[j] > bar + margin + 1e-12:
             key = (np.nanmin(g.base_rank.values[fin]), -M[j])
             if best is None or key < best[0]:
                 best = (key, g.smiles.values[j])
@@ -144,9 +149,10 @@ def main():
                                      grank=int(sum(M[i] > tm for i in grp)) + 1))
             for k, M in Ms.items():
                 for bname, lst, r0 in (('base', base, r0b), ('fork', fork, r0f)):
-                    new, ins = act(lst, g, M)
+                  for mg in MARGINS:
+                    new, ins = act(lst, g, M, mg)
                     r1 = da.official_rank(new, *acc)
-                    res.append(dict(rec0, method=k, ref=bname, inserted=ins is not None,
+                    res.append(dict(rec0, method=k, ref=bname, margin=mg, inserted=ins is not None,
                                     ins_ok=ins is not None and da.official_rank([ins], *acc) == 1,
                                     r_old=r0, r_new=r1, d_rr=da.rr(r1) - da.rr(r0)))
     R, Dd = pd.DataFrame(res), pd.DataFrame(disc)
@@ -164,6 +170,11 @@ def report(R, Dd):
                                                                top1=('top1', 'sum'), top5=('top5', 'sum'),
                                                                mrr=('rr', 'mean'), n_group=('n_group', 'median')).round(3).to_string())
     print('\n=== action replay (insert eligible outsider at rank 2)')
+    print('\n=== margin grid (base ref, all roles pooled; E gain vs hit loss)')
+    m = R[R.ref == 'base'].groupby(['mode', 'method', 'margin', 'role']).agg(
+        n=('d_rr', 'size'), inserted=('inserted', 'sum'), ins_ok=('ins_ok', 'sum'), sum_drr=('d_rr', 'sum'))
+    print(m.round(3).to_string())
+    R = R[R.margin == 0.0]
     a = R.groupby(['mode', 'ref', 'vset', 'role', 'method']).agg(
         n=('d_rr', 'size'), inserted=('inserted', 'sum'), ins_ok=('ins_ok', 'sum'),
         gain=('d_rr', lambda x: int((x > 0).sum())), loss=('d_rr', lambda x: int((x < 0).sum())),
