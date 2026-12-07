@@ -708,3 +708,9 @@ overall, but non-syn +0.0012 / +0.0017 / 0.0000; cost 50 candidates x every elig
 Decision: all retained recall is alkylamine/MULTIPLEX synthetic chemistry (not the hidden NP test); outside it one-edit
 neighbours of the top 5 reach 9 of 193 answers. Shortlist does not earn simulator/GPU time. Stopped before GPU stage.
 The binding constraint for natural products is generation reach (one edit from the top 5), not shortlist ranking.
+
+### 0.526 fork submission (2026-12-07)
+Commit v1 COMPLETE (queued ~5 h). Audit e160_0524_strat_k1_6p_h1n1_audit.json: status applied, errors 0, n_v10_seeds 2,
+n_v11_seeds 2, step6_keep1 True, n_5p_r1_moved 0, V10/V9/CP/V11 scored 12 (smoke limit), ICE/GL 11, gl_policy H1N1,
+pos lams .25/.25/.22/.10/.10/.08, neg .48/.22/.16/.14, AN2 eligible 52 chosen 26 (not live in commit).
+Submitted unchanged: Kaggle submission **59469723** (02:15 UTC), tag `[k=casmi26-fork-0526-h1n1 v=1]`. Comparison: 59317895 (0.521).
