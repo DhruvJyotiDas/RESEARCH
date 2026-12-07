@@ -28,10 +28,12 @@ OUT = '/home/user/data/fb/scores'
 CH = int(os.environ.get('FB_CH', '4'))
 
 
-def spectra():
+def spectra(keep=None, cols=None):
     q = {}
     for tag, (_, tq) in PANEL.items():
-        T = pd.read_parquet(tq)
+        T = pd.read_parquet(tq, columns=cols)
+        if keep is not None:                              # only the molecules needed (memory: all panels ~ GBs)
+            T = T[T.molecule_id.isin({m for t, m in keep if t == tag})]
         for m, g in T.groupby('molecule_id'):
             q[(tag, m)] = list(g.itertuples(index=False))
     return q
@@ -74,12 +76,17 @@ def main():
     S = pd.read_csv(setf)                                 # tag, molecule_id (selection only; no labels)
     C = pd.read_parquet('/home/user/data/fb/cands.parquet')
     C = C[(C.arm == arm) & ~C.in_base]
+    C = C[C.molecule_id.isin(set(S.molecule_id))]
     base = {}
     for tag, (b, _) in PANEL.items():
         B = pd.read_csv(b, dtype=str, keep_default_na=False)
         base.update({(tag, m): split(v)[:25] for m, v in zip(B.molecule_id, B.smiles)})
-    Q = spectra()
-    don = donors(Q, base) if mode == 'shuf' else {}
+    need = set(zip(S.tag, S.molecule_id))
+    don = {}
+    if mode == 'shuf':                                    # donors from light metadata, then load only what is needed
+        don = donors(spectra(cols=['molecule_id', 'adduct', 'precursor_mz', 'ionization_mode']), base)
+        need |= {don[k][0] for k in need}
+    Q = spectra(need)
     mols = list(zip(S.tag, S.molecule_id))
     chunks = [mols[i:i + CH] for i in range(0, len(mols), CH)]
     os.makedirs(OUT, exist_ok=True)
