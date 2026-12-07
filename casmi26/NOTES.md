@@ -750,3 +750,21 @@ per hit -> ~ -5.4 RR vs +1.5 RR gain -> ~ -0.004 MRR. Even all 15 K inserted cor
 pilot's hit-insertion rate (~44 %). Rank-2 insertion is structurally negative: precision 3/36 per inserted E list.
 Decision: no full-panel replay, no merger. Scorer signal is real; the action/position is the problem. Only viable
 variant: deep insertion (rank k >= 10, cost confined to truths at >= k) or insertion gated on base-list uncertainty.
+
+### Follow-ups on cached scores (fb_diag.py, 2026-12-07); reference = 59469723 (0.526)
+0.526 ordering is not available on the panels (its run covers only the hidden test); "0526emu" = fork_order emulation
+(V10/V9/CP/V11 + base within formula, rank 1 locked, no ICE/GL). Broad rank-2 outsider insertion: CLOSED.
+1. Frozen V10 rule, position 10 instead of 2 (0526emu): E +0.300 (m_183334, m_f2812d, m_daa4c4, all v4 Eawag, each
+   NaN -> 10), controls -0.026 (6 lists, ranks 12-21 pushed by one). Base ref: +0.300 / -0.038. The upside is exactly
+   the three rank-2 successes -> branch CLOSED, no position sweep.
+2. Bucket evidence per finalist: correct finalists median bucket pct 1.00 (top of ~207 in 56 %) vs wrong 0.74 (1.9 %).
+   Decision test on ranks 2-25: only 5 within-formula base-vs-V10 disagreements with one side correct (V10 right 4);
+   AUC shortlist V10 diff .75 = pct diff .75, bucket margin .50 -> no evidence the bucket adds to the top-25 margin;
+   n too small to say more (bucket scores exist for 105 pilot molecules only). Cross-formula pairs (pilot, 92 pairs /
+   10 mol): raw V10 1.00, bucket pct .95, base .75 -> percentile is worse than raw V10. Full panel check with cached
+   top-25 V10 (1451 truth-vs-wrong-other-formula pairs, ranks 2-25, 136 mol): base .936/.880/.766 vs V10 .870/.809/.996
+   (v1/v2/v4); the pilot's 1.00 was v4/Eawag selection. Adjacent pairs (63): base .571, V10 .921 (untested hypothesis).
+3. Qingdao 8 reachable misses (all v1, organophosphates): all 8 "V10 prefers a wrong isomer". Truth V10 rank within its
+   formula 2, 4, 6, 14, 14, 42, 95, 135 (of 23-201); rank across all searched formulas equals within-formula except
+   one (229) -> no cross-formula or merger loss. Literature rank 2, 6, 13, 15, 15, 28, 103, 142. More generation compute
+   would not help; the binding failure is isomer resolution inside alkyl-phosphate buckets.
