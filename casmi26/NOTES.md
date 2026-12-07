@@ -768,3 +768,21 @@ variant: deep insertion (rank k >= 10, cost confined to truths at >= k) or inser
    formula 2, 4, 6, 14, 14, 42, 95, 135 (of 23-201); rank across all searched formulas equals within-formula except
    one (229) -> no cross-formula or merger loss. Literature rank 2, 6, 13, 15, 15, 28, 103, 142. More generation compute
    would not help; the binding failure is isomer resolution inside alkyl-phosphate buckets.
+
+### Frozen cross-formula adjacent swap (fb_xswap.py, frozen in dedc56a before replay; development evidence)
+Rule: from rank 2, adjacent pair with different known formulas and both raw V10 present, V10 strictly prefers the lower
+-> swap, skip both. All 948 lists; official metric. 0526emu = EMULATED 0.526 order (no ICE/GL); v1 DEGRADED.
+| ref | panel | lists changed | swaps | truth up / down | ΔMRR | gain ranks 2-5 / 6-25 |
+| 0526emu | v1 (degraded) | 276/420 | 1246 | 5 / 1 | +0.00151 | 0.633 / 0.000 |
+| 0526emu | v2 | 169/293 | 642 | 2 / 1 | +0.00066 | 0.217 / -0.024 |
+| 0526emu | v4 | 146/235 | 583 | 12 / 0 | +0.00196 | 0.333 / 0.127 |
+| 0526emu | all | 591/948 | 2471 | 19 / 2 | +0.00136 | 1.183 / 0.103 |
+| base | all | 558/948 | 2347 | 20 / 2 | +0.00135 | 1.183 / 0.100 |
+Eawag excluded (0526emu): 719 mol, 6 up / 1 down, +0.00073 (v1 +0.00072, v2 +0.00079, v4 +0.00062), 2-5: 0.517,
+6-25: 0.008. Eawag supplies 0.762 of 1.286 RR (59 %; 13 of 19 moves). Largest molecule 13 %, top 3 39 %. Non-Eawag
+movers are one molecule each from GNPS alkylamines, Enamine DISC, MSnLib, Qingdao, GNPS library, NEXUS (+) and
+ms2deepscore training (-). Every move is one place; no move touches rank 1, so a molecule gains at most 0.167.
+Decision: CLOSED. Majority of the gain is Eawag; the non-Eawag remainder is +0.0007 MRR from 6 single molecules (2 from
+synthetic libraries), far below one public-LB rank-1 flip (~0.004), so no independent replay could resolve it at a
+cost worth paying. Kept fact: direction is consistent (19 up / 2 down) -> raw V10 orders adjacent cross-formula
+candidates at ranks 2-5 better than the base, but the reachable MRR from adjacent swaps is ~0.001.
