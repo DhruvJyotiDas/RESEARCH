@@ -786,3 +786,28 @@ Decision: CLOSED. Majority of the gain is Eawag; the non-Eawag remainder is +0.0
 synthetic libraries), far below one public-LB rank-1 flip (~0.004), so no independent replay could resolve it at a
 cost worth paying. Kept fact: direction is consistent (19 up / 2 down) -> raw V10 orders adjacent cross-formula
 candidates at ranks 2-5 better than the base, but the reachable MRR from adjacent swaps is ~0.001.
+
+## Leader error vs never listed (2026-12-07); fb_xswap CLOSED, no submission
+### Inventory of independent natural-product evaluation molecules
+- Paired-library benchmark (bench/queries.parquet): 2,866 molecules (timsTOF 121, all enveda-np-examples; other Q-TOF
+  2,745). Competition-training overlap (inchikey14 or competition key): 2,866 / 2,866 (enveda-np-examples 121, riken
+  1,036, mona 927, massbank 594, msdial 188) -> **0 independent molecules, timsTOF 0, other Q-TOF 0**. The query
+  spectra are themselves competition-train library spectra. Copy/rule-use filtering is moot.
+- Checkpoint overlap: every benchmark structure is in train.parquet, so V9/V10/V11/CP (trained inside train.parquet)
+  have seen them; third-party scorers (ICE, GL, FPNet, MIST) have UNKNOWN training overlap.
+- Other sources: build_panel_v4 already exhausted non-train public NPs (64,465 frame structures -> 879 after train /
+  MassSpecGym / panel / key exclusions -> 235 kept; remaining were spectral duplicates of train or synthetic amides).
+  v1/v2/v4 have all been used to choose rules. Reserved untouched portion: none exists. No GPU run launched.
+### Development opportunity table (inspected panels; fb_opp.py, data/fb/opportunity.csv)
+0.521 base lists = actual; 0.526 = EMULATED (no ICE/GL, rank 1 locked); v1 DEGRADED. idx = PubChem tier (105.9 M).
+| subset (emu0526) | N | r1 | r2-5 (oracle) | r6-25 (oracle) | idx: n / mass-ok / formula top-5 / gross@2 filtered | absent |
+| all | 948 | 250 | 163 (+0.106) | 63 (+0.059) | 80 / 77 / 65 / +0.034 | 392 |
+| non-Eawag non-synthetic | 376 | 125 | 73 (+0.123) | 22 (+0.051) | 33 / 30 / 25 / +0.033 | 123 |
+| NP (LOTUS/NPAtlas) | 147 | 89 | 44 (+0.173) | 7 (+0.041) | 6 / 4 / 4 / +0.014 | 1 |
+| NP non-Eawag | 42 | - | 19 | - | 2 filtered | - |
+Base0521 rows: all r2-5 146 (+0.093), r6-25 80 (+0.076), idx identical. Difference (r2-5 oracle - idx filtered
+gross@2), molecule bootstrap: all +0.072 [+0.053,+0.090]; non-Eawag non-syn +0.089 [+0.060,+0.120]; NP +0.159
+[+0.113,+0.208]; NP non-Eawag (n=42) +0.256 [+0.148,+0.364]. NP subset is 105/147 Eawag.
+Reading: leader choice among ranks 2-5 is the larger opportunity on every slice; index-present omissions are ~1/3 of it
+overall and ~1/10 on NPs. Both are oracle/gross ceilings; previous rank-1 selectors (V10 unlocked, coverage swap, CE
+agreement) all failed to realise the 2-5 ceiling. Not measured on independent NPs: none exist locally.
