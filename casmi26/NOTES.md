@@ -729,3 +729,24 @@ Misses = truth not in base top 25, outside alkylamine/MULTIPLEX, pooled v1/v2/v4
 - "Absent" = absent from our PubChem tier subset, not necessarily from full PubChem.
 Decision: retrieval-source expansion (PubChem bucket beyond the pool, literature-ranked) > generation. Ceiling is
 E/948 = 0.044 recall, realistic MRR gain far lower since only ~18 are top-10 by literature within buckets of ~355.
+
+## Formula-bucket retrieval pilot (fb_pilot / fb_pick / fb_score / fb_eval, 2026-12-07)
+Pass 1 (label-free gen, frozen cands.parquet sha 0f8e65b1, 328,760 rows, 927 mol, 4182 buckets, cap 200 by
+PubMed > patent > depositors). Reach over the 42 E cases: in tier 41, formula in base top-5 29 (ext arm +6), truth in
+literature top 200 19, absent from base 42, in train 0 -> K = 15 (Qingdao 8 all v1, Eawag 6, other 1), K_ext = 4.
+Ceiling K/1896 = 0.0079 (0.0100 with ext). No E case is NP-only. Losses: 13 at top-5 formula gate, 22 at the cap.
+Ext arm: median 1 extra formula per query (mean 2.75, 35 % none), doubles outsider rows -> +4 reachable for +100 % compute.
+Pass 2 (63 matched hits + 42 E, real; 63 hits + 15 K, shuffled spectra from same-formula / nearest-mass donors).
+Discrimination, truth rank inside its formula group (~200 cands):
+  truth outsider (K=15): lit med 15 MRR .16 | V10 med 5 MRR .39 | V9V10 med 5 MRR .36 | shuffled V10 med 82 MRR .08
+  truth finalist (hits): lit med 9 MRR .31 | V10 med 1 MRR .74 | V9V10 med 1 MRR .75 | shuffled V10 med 57 MRR .16
+  -> spectra beat popularity and the shuffled control decisively; stop rule on discrimination NOT triggered.
+Action (protected rank 1, eligible outsider inserted at rank 2), base ref, real:
+  V10 margin 0: E +1.50 (3 correct of 36 inserted, all Eawag v2/v4; Qingdao/v1 0), hits -0.99 (35/63 lists changed)
+  V10 margin 1.5 SD: E +1.50, hits -0.72; V9V10 best +1.00 / -0.77; lit +0.50 / -0.89. Fork ref ~identical.
+  Shuffled V10: E 0, hits -1.39 (real spectra limit damage but do not create net gain).
+Full-panel scaling (extrapolation, NOT a replay): 476 hits in base top 25 (226 at rank >= 2), pilot cost -0.0114 RR
+per hit -> ~ -5.4 RR vs +1.5 RR gain -> ~ -0.004 MRR. Even all 15 K inserted correctly (+7.5) would not pay at the
+pilot's hit-insertion rate (~44 %). Rank-2 insertion is structurally negative: precision 3/36 per inserted E list.
+Decision: no full-panel replay, no merger. Scorer signal is real; the action/position is the problem. Only viable
+variant: deep insertion (rank k >= 10, cost confined to truths at >= k) or insertion gated on base-list uncertainty.
