@@ -935,3 +935,8 @@ candidate. Fixtures present: skeletal promotion, different-formula promotion, po
 leader, leader score missing, STRAT-restored promotion and kept. Synthetic: store missing, leader NaN, challengers
 missing, ties, rank 6+ ignored, unparsable pick, same-key skip, rank-5 pick shift. Driver CSV path on v1: 129/129
 changed lists = frozen promotions, 0 errors, 244 s for 420 lists.
+Commit run (v2, completed ~10:12 UTC after ~5 h in the Kaggle queue): STRAT applied (weak 270, changed 0 in the commit
+run); XR: 400 lists, 12 scored (smoke limit), 12 picks, 10 V10 promotions, **7 promoted** (skeletal 4, different
+formula 3), 3 positional rejections, 0 errors, 1.2 s. submission.csv: 400 rows = sample IDs, 1-25 per list, no empty
+or duplicate tokens, permutation of submission_pre_xr.csv per list, the 7 reorders exactly pick -> 1 with shifts,
+proof sha256 d3e5254b... matches. Submitted kernel v2 once: **submission 59540801** (rule commit 1d85699).
