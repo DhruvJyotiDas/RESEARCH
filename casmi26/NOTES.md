@@ -914,3 +914,24 @@ not inspected panels 24 -> not local reference libraries 22 -> after counterion/
 4'-prenyloxyresveratrol (deposit SMILES is a C-prenyl stilbene) and "l-canavanine" (deposit SMILES CC(=N)NOCC...,
 methyl instead of amino: structure label error). Reserved before any model run:
 data/ext_zen6916522/survivors_parent.csv. Far below the ~500 molecules needed; Orbitrap acquisition. No holdout.
+
+## Leaderboard test of the frozen restricted V10 rule (user-approved, ONE submission; 2026-12-08)
+Base: exact 59469723 notebook (dhruvjyoti/casmi26-fork-0526-h1n1 v1, sha256 373dbb42...; local backup
+kernels/fork_0526_v1_orig.ipynb). Changes in **v2** (sha256 afbeff54...), nothing else:
+1. cell 36 (e160, decoded): one line after the V10 store is built, `globals()['XR_V10_OUT'] = _v10_out` (read-only export
+   of the 2-checkpoint pooled V10, molecule_id -> {candidate SMILES: score or None}).
+2. new cell 39 (before the proof cell) = xr_nb/xr_cell.py: frozen rule xr_rule.py @1d85699 applied to the FINAL
+   STRAT-restored submission.csv (leader = its rank 1, challengers = its ranks 2-5, competition key differs from the
+   leader's; V10 joined by molecule_id + exact SMILES; finite only; tie -> better rank; promote iff leader finite,
+   pick > leader strictly and class in {skeletal, different formula}; no re-pick; pick -> rank 1, entries above shift
+   down). No store / no score / unparsable / any error -> list kept. Writes submission_pre_xr.csv, xr_decisions.csv,
+   xr_audit.json. Commit run (no store) asserts; rerun failure keeps submission.csv.
+Parity (xr_nb/parity.py, xr_nb/xr_parity.json): notebook function vs standalone frozen script on cached inputs:
+948/948 decisions identical (sel, class, V10 promote, final promote, reordered list), 305 promotions; unscored lists
+unchanged; selected score and class verified to belong to the candidate now at that rank. STRAT-restored fixture
+(base 0.521 order = the pre-fusion order STRAT restores, same store joined by SMILES): 948/948 identical, 488 with a
+different top 5 from the fused order, 287 promotions. Key function identical to the official key on every top-5
+candidate. Fixtures present: skeletal promotion, different-formula promotion, positional rejection, pick below
+leader, leader score missing, STRAT-restored promotion and kept. Synthetic: store missing, leader NaN, challengers
+missing, ties, rank 6+ ignored, unparsable pick, same-key skip, rank-5 pick shift. Driver CSV path on v1: 129/129
+changed lists = frozen promotions, 0 errors, 244 s for 420 lists.
