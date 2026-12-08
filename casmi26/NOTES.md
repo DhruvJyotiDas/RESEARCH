@@ -952,3 +952,15 @@ Weakest cell: skeletal from rank 4, 50 promotions, net +0.17. Strongest: skeleta
 Panels: v1 +7.33, v2 +2.65, v4 +3.83.
 Reading: mostly a rank-2 leader swap (rank 2 vs rank 1 at 2:1+ wins); deeper picks add +5.8 net on 6 % precision
 (15 gains in 218 promotions); shifts are a small cost. Gate chosen on these lists -> optimistic.
+
+## RESULT: submission 59540801 = **0.493** public (notebook v2, rule 1d85699) vs 0.526 -> **Δ -0.033**. CLOSED.
+Scored 2026-12-08 ~20:00 UTC (rerun ~9 h). Decision (pre-set rule): below 0.526 -> **59469723 / v1 remains the public
+best and the working notebook**. No threshold / class / rank variant will be selected from this score.
+The drop is outside the development CI (+0.0050, +0.0241) by ~0.04: the dev replay did not transfer.
+Unverified lead (commit-run data only, 12 scored lists): all 12 have library_max = 1.0 in frozen_candidate_evidence
+(an exact spectral-library match exists), and the rule still promoted 7 of them (4 picked from rank 4). The notebook
+itself guards library-matched lists (_LIB_GUARD in e160); the frozen rule had no such gate and the emulated dev panels
+are not library-matched in the same way, so the dev evidence likely measured a different population than the hidden
+test. Also: the real final order already contains V10 (0.22-0.48 weight in the ranks 2-25 fusion) plus ICE/GL/STRAT,
+so the emulated order is not the order the rule acted on. Neither cause can be separated on the public board without
+another submission.
