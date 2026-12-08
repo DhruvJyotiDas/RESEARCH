@@ -50,7 +50,7 @@ def main():
             pol = sc.pol.iloc[0] if sc is not None and 'pol' in sc else None
             fm = {s: fm_of(s)[0] for s in base}
             src = str(L.src[m]).split('|')[0]
-            srcg = 'Eawag' if 'Eawag' in src else 'Qingdao' if 'Qingdao' in src else 'other'
+            srcg = 'Eawag' if 'EAWAG' in src.upper() else 'Qingdao' if 'Qingdao' in src else 'other'
             for ref, lst in (('base', base),
                              ('0526emu', fork_order(base, sc[['smiles', 'v10', 'v9', 'cp', 'v11']] if sc is not None else None,
                                                     pol if pol else 'pos'))):

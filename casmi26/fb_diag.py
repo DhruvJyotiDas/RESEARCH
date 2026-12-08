@@ -82,7 +82,7 @@ def main():
         rl = role[(role.tag == tag) & (role.molecule_id == m)]
         rname = rl.role.iloc[0] if len(rl) else '?'
         src = str(L[tag].src[m]).split('|')[0]
-        srcg = 'Eawag' if 'Eawag' in src else 'Qingdao' if 'Qingdao' in src else 'other'
+        srcg = 'Eawag' if 'EAWAG' in src.upper() else 'Qingdao' if 'Qingdao' in src else 'other'
         base = P[tag].lists[m][:25]
         sc = NS[tag][NS[tag].molecule_id == m][['smiles', 'v10', 'v9', 'cp', 'v11']]
         fork = fork_order(base, sc if len(sc) else None, g.pol.iloc[0])

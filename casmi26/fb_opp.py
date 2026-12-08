@@ -70,7 +70,7 @@ def main():
                 r = da.official_rank(lst, keys, hacs)
                 cat = ('r1' if r == 1 else 'r2_5' if r and r <= 5 else 'r6_25' if r else 'idx' if in_pc else 'absent')
                 rows.append(dict(ref=ref, panel=tag, molecule_id=m, src=src,
-                                 srcg='Eawag' if 'Eawag' in src else 'synthetic' if any(s in src.upper() for s in SYN) else 'other',
+                                 srcg='Eawag' if 'EAWAG' in src.upper() else 'synthetic' if any(s in src.upper() for s in SYN) else 'other',
                                  np_=bool(t14 & np14) or bool(set(keys) & npkey), rank=r, cat=cat,
                                  oracle=(1 - 1 / r) if r else 0.0, mass_ok=bool(ppm <= 10),
                                  f_top5=f in bf[:5], formula=f))

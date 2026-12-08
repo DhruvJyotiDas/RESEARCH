@@ -162,7 +162,7 @@ def main():
 
 def report(R, Dd):
     pd.set_option('display.width', 250)
-    R['srcg'] = np.select([R.src.str.contains('Eawag'), R.src.str.contains('Qingdao')], ['Eawag', 'Qingdao'], 'other')
+    R['srcg'] = np.select([R.src.str.upper().str.contains('EAWAG'), R.src.str.contains('Qingdao')], ['Eawag', 'Qingdao'], 'other')
     R['vset'] = np.where(R.tag == 'v1', 'v1', 'v2v4')
     print('\n=== discrimination: truth rank inside its formula group (outsiders + finalists)')
     d = Dd.copy(); d['top1'] = d.grank == 1; d['top5'] = d.grank <= 5; d['rr'] = 1 / d.grank

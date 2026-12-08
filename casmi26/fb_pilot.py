@@ -160,7 +160,7 @@ def reach():
     R['in_top200'] = R.lit_rank.notna()
     R['K'] = R.in_pc_tier & R.f_top5 & R.in_top200 & R.absent_base
     R['K_ext'] = R.in_pc_tier & R.f_ext & R.in_top200 & R.absent_base
-    R['srcg'] = np.select([R.src.str.contains('Eawag'), R.src.str.contains('Qingdao')], ['Eawag', 'Qingdao'], 'other')
+    R['srcg'] = np.select([R.src.str.upper().str.contains('EAWAG'), R.src.str.contains('Qingdao')], ['Eawag', 'Qingdao'], 'other')
     R.to_csv(f'{OUT}/reach.csv', index=False)
     pd.set_option('display.width', 250)
     print(R.drop(columns=['molecule_id']).to_string(index=False))

@@ -811,3 +811,38 @@ gross@2), molecule bootstrap: all +0.072 [+0.053,+0.090]; non-Eawag non-syn +0.0
 Reading: leader choice among ranks 2-5 is the larger opportunity on every slice; index-present omissions are ~1/3 of it
 overall and ~1/10 on NPs. Both are oracle/gross ceilings; previous rank-1 selectors (V10 unlocked, coverage swap, CE
 agreement) all failed to realise the 2-5 ceiling. Not measured on independent NPs: none exist locally.
+
+### Correction (2026-12-08): Eawag grouping was case-sensitive
+'Eawag' in src missed 10 'MassBank:EAWAG' records (all NP; v1 9, v2 1). Fixed in fb_opp/fb_xswap/fb_diag/fb_eval/fb_pilot.
+Corrected: non-Eawag non-synthetic N 366 (r2-5 71, +0.123; idx filtered 25), diff +0.089 [+0.057,+0.120];
+NP non-Eawag N 32 (r2-5 17; idx filtered 2), diff +0.304 [+0.169,+0.435]; NP Eawag 115. xswap: emu0526 unaffected;
+base-ref Eawag-excluded sum 0.548 -> 0.524 (m_d16b76 is Eawag). fb pilot reach / Qingdao unaffected.
+
+## Where the correct first guess was lost (leader_audit.py, leader_struct.py; 2026-12-08; development evidence)
+Chain: prefusion25 -> 0.465 frozen snapshots -> V66AG late-stage snapshots -> V66AG final -> base0521 (actual) ->
+emu0526 (EMULATED; rank 1 locked, so it never changes the leader). A transition is attributed to the stage that runs
+between two snapshots (pre_X -> next = stage X). v1 DEGRADED (p5tail errored, parent kept; analog/agree absent).
+A. 44 NP truths at final ranks 2-5: **34 never led at any saved stage** (Eawag 18, other 16); 10 led and were replaced:
+   apex_extlib 5 (4 Eawag microcystin variants m_b928d5/m_b38ed2/m_dbbd48/m_0935ad replaced by other microcystins;
+   1 GNPS phthalate m_596495), uniq 2, frozen fusion 2, post-V2 pre-mass_lead 1. 9 of the 10 are Eawag.
+B. Every leader change, all 948 molecules (lost / gained / neither; restore = promote pre-stage leader in final list):
+   frozen fusion 362: 23/94/245, restore -38.67 | apex_extlib 144: 9/0/135, +4.60 (9 up, 3 down) | mass_lead 74: 0/7,
+   -2.87 | formula_consensus 59: 6/7, -0.50 | npx 20: 7/0, +4.99 (all non-NP truths, as on v4 before) | vt 30: 1/0,
+   +0.50 | uniq 15: 3/3, -0.67 | post-V2 15: 3/3, 0 | e006 11: 0/2 | e180x 8: 0/1 | n1c 4: 0/3 | others <= 5 changes.
+   NP Eawag: apex_extlib 4/0 (+1.98), uniq 3/1; NP non-Eawag: apex_extlib 1/0, frozen fusion 0/3; nothing else loses.
+   apex_extlib's 0 gains are BY CONSTRUCTION on these panels (the run drops extlib references of panel structures), so
+   its benefit on the hidden test (answers present in extlib) cannot be measured here; its NP damage is one family.
+C. The 34 never-led pairs (truth vs final leader): same formula 33/34; positional/substituent isomer (same generic
+   Murcko scaffold) 15, skeletal isomer 18, different formula 1. Tanimoto median 0.66 / 0.42. V10 prefers the truth in
+   19/34 (positional 9/15, skeletal 9/18): chance level, many differences < 0.01. 18 of 34 are Eawag cyanopeptides.
+Decision: no rollback rule. The dominant failure is "never led": same-formula isomers the stack never ranked first,
+which no stage reversal can rescue. apex_extlib is the only stage with a one-sided record, but it is unmeasurable on
+panels and its NP losses are one microcystin family. Next: held-out same-formula isomer pairs (positional vs skeletal)
+built without the truth's rank, testing measured evidence (V10, fragment coverage, CE agreement) per difference type.
+### Fresh-standard metadata check
+- LEAFBot: already in both local GNPS snapshots (gnpscc0 756 spectra, open 498; 285 InChIKey14). Training overlap 281,
+  MassSpecGym 234, inspected panels 73 (overlapping) -> **0 survivors**. Acquisition Orbitrap (1,243 of 1,254 spectra;
+  11 Q-TOF) - not timsTOF/Q-TOF compatible anyway.
+- WEIZMASS: not in local snapshots. Literature: 3,540 standards / 3,308 unique structures, acquired as 177 pools of 20
+  standards. Access, terms, label files and acquisition mode NOT verified: nature.com and PMC are blocked by this
+  environment's network policy. Pooled acquisition means compound-spectrum assignment is inferred, a label-quality risk.
