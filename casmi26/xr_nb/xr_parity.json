@@ -1,0 +1,131 @@
+{
+ "rule_commit": "1d85699",
+ "A_molecules": 948,
+ "A_promotions": 305,
+ "A_mismatches": 0,
+ "mismatch_examples": [],
+ "B_key_mismatches": 0,
+ "B_key_none": 0,
+ "C_restored": {
+  "n": 948,
+  "differ_top5": 488,
+  "mism": 0,
+  "promote": 287,
+  "nb_promote": 287,
+  "missing_lead": 5
+ },
+ "fixtures": {
+  "pick below leader (no promotion)": {
+   "tag": "v1",
+   "molecule_id": "m_011383",
+   "lead_v10": 0.3712525153182779,
+   "pick_v10": 0.18383487374319096,
+   "list_unchanged": true
+  },
+  "skeletal promotion": {
+   "tag": "v1",
+   "molecule_id": "m_0238aa",
+   "sel_rank": 3,
+   "lead": "O=c1c(-c2ccc(O)cc2)coc2cc(O)ccc12",
+   "pick": "O=c1cc(O)cc2oc(-c3ccc(O)cc3)ccc1-2",
+   "lead_v10": 0.32272874666177154,
+   "pick_v10": 0.47601515893906404,
+   "old_top5": [
+    "O=c1c(-c2ccc(O)cc2)coc2cc(O)ccc12",
+    "O=c1cc(-c2ccc(O)cc2)oc2cc(O)ccc12",
+    "O=c1cc(O)cc2oc(-c3ccc(O)cc3)ccc1-2",
+    "O=c1cc(-c2cc(O)cc(O)c2)oc2ccccc12",
+    "O=c1cc(-c2cccc(O)c2)oc2cc(O)ccc12"
+   ],
+   "new_top5": [
+    "O=c1cc(O)cc2oc(-c3ccc(O)cc3)ccc1-2",
+    "O=c1c(-c2ccc(O)cc2)coc2cc(O)ccc12",
+    "O=c1cc(-c2ccc(O)cc2)oc2cc(O)ccc12",
+    "O=c1cc(-c2cc(O)cc(O)c2)oc2ccccc12",
+    "O=c1cc(-c2cccc(O)c2)oc2cc(O)ccc12"
+   ]
+  },
+  "positional rejection": {
+   "tag": "v1",
+   "molecule_id": "m_02e56b",
+   "sel_rank": 4,
+   "lead": "CCCCCCCCCCCCCCCCCCNCCCC(N)C(=O)O",
+   "pick": "CCCCCCCCCCCCCCCCCCN[CH](CCCN)C(=O)O",
+   "lead_v10": 0.5840367194942986,
+   "pick_v10": 0.5980535130722409,
+   "list_unchanged": true
+  },
+  "different formula promotion": {
+   "tag": "v1",
+   "molecule_id": "m_07730d",
+   "sel_rank": 5,
+   "lead": "CC(=O)N[CH]1[CH](C[C](O[CH]1[CH]([CH](CO)O)O)(C(=O)O)O[CH]2[CH]([CH](O[CH]([CH]2O)O[CH]3[CH](O[CH]([CH]([CH]3O[CH]4[CH]([CH]([CH]([CH](O4)CO)O)O)O)NC(=O)C)OCCN=[N+]=[N-])CO)CO)O)O",
+   "pick": "CC(=O)N[C@H]1CCCN2[O][Fe-3]3456[O]N(CCC[C@H](NC(C)=O)C(=O)OCC/C(C)=C\\C(=[O+]3)N(CCC[C@H](NC(C)=O)C(=O)OCC/C(C)=C\\C2=[O+]4)[O]5)C(=[O+]6)/C=C(/C)CCOC1=O",
+   "lead_v10": 0.0006460896435394021,
+   "pick_v10": 0.10278417707636786,
+   "old_top5": [
+    "CC(=O)N[CH]1[CH](C[C](O[CH]1[CH]([CH](CO)O)O)(C(=O)O)O[CH]2[CH]([CH](O[CH]([CH]2O)O[CH]3[CH](O[CH]([CH]([CH]3O[CH]4[CH]([CH]([CH]([CH](O4)CO)O)O)O)NC(=O)C)OCCN=[N+]=[N-])CO)CO)O)O",
+    "COC(=O)CCC1=C2CC3(CC4=C(C(=C(N4)C(=O)OCC5=CC(=CC=C5)COC(=O)C(=C1CC(=O)OC)N2)CCC(=O)OC)CC(=O)OC)C(=C(C(=O)N3)CCC(=O)OC)CC(=O)OC",
+    "CCC(C)C(=O)OC1C(OC(C)=O)C2OC(=O)C(C)(OC(C)=O)CCc3ncccc3C(=O)OCC3(C)OC4(C(OC(C)=O)C3C(OC(C)=O)C(OC(C)=O)C14COC(C)=O)C2(C)O",
+    "C[CH]1[CH]2[CH](C[CH](O1)O[CH]3C[C](CC4=C3C(=C5C(=C4O)C(=O)C6=C(C5=O)C(=CC=C6)OC)O)(C(=O)COC7CCCC(O7)COCC(=O)NCCN8C(=O)C=CC8=O)O)N9CCOC[CH]9O2",
+    "CC(=O)N[C@H]1CCCN2[O][Fe-3]3456[O]N(CCC[C@H](NC(C)=O)C(=O)OCC/C(C)=C\\C(=[O+]3)N(CCC[C@H](NC(C)=O)C(=O)OCC/C(C)=C\\C2=[O+]4)[O]5)C(=[O+]6)/C=C(/C)CCOC1=O"
+   ],
+   "new_top5": [
+    "CC(=O)N[C@H]1CCCN2[O][Fe-3]3456[O]N(CCC[C@H](NC(C)=O)C(=O)OCC/C(C)=C\\C(=[O+]3)N(CCC[C@H](NC(C)=O)C(=O)OCC/C(C)=C\\C2=[O+]4)[O]5)C(=[O+]6)/C=C(/C)CCOC1=O",
+    "CC(=O)N[CH]1[CH](C[C](O[CH]1[CH]([CH](CO)O)O)(C(=O)O)O[CH]2[CH]([CH](O[CH]([CH]2O)O[CH]3[CH](O[CH]([CH]([CH]3O[CH]4[CH]([CH]([CH]([CH](O4)CO)O)O)O)NC(=O)C)OCCN=[N+]=[N-])CO)CO)O)O",
+    "COC(=O)CCC1=C2CC3(CC4=C(C(=C(N4)C(=O)OCC5=CC(=CC=C5)COC(=O)C(=C1CC(=O)OC)N2)CCC(=O)OC)CC(=O)OC)C(=C(C(=O)N3)CCC(=O)OC)CC(=O)OC",
+    "CCC(C)C(=O)OC1C(OC(C)=O)C2OC(=O)C(C)(OC(C)=O)CCc3ncccc3C(=O)OCC3(C)OC4(C(OC(C)=O)C3C(OC(C)=O)C(OC(C)=O)C14COC(C)=O)C2(C)O",
+    "C[CH]1[CH]2[CH](C[CH](O1)O[CH]3C[C](CC4=C3C(=C5C(=C4O)C(=O)C6=C(C5=O)C(=CC=C6)OC)O)(C(=O)COC7CCCC(O7)COCC(=O)NCCN8C(=O)C=CC8=O)O)N9CCOC[CH]9O2"
+   ]
+  },
+  "leader score missing": {
+   "tag": "v1",
+   "molecule_id": "m_1090f4",
+   "list_unchanged": true
+  },
+  "STRAT-restored list promotion": {
+   "tag": "v1",
+   "molecule_id": "m_0238aa",
+   "restored_top5": [
+    "O=c1c(-c2ccc(O)cc2)coc2cc(O)ccc12",
+    "O=c1cc(-c2ccc(O)cc2)oc2cc(O)ccc12",
+    "O=c1cc(O)cc2oc(-c3ccc(O)cc3)ccc1-2",
+    "O=c1cc(-c2ccccc2)oc2cc(O)cc(O)c12",
+    "O=c1cc(-c2cccc(O)c2)oc2cc(O)ccc12"
+   ],
+   "fused_top5": [
+    "O=c1c(-c2ccc(O)cc2)coc2cc(O)ccc12",
+    "O=c1cc(-c2ccc(O)cc2)oc2cc(O)ccc12",
+    "O=c1cc(O)cc2oc(-c3ccc(O)cc3)ccc1-2",
+    "O=c1cc(-c2cc(O)cc(O)c2)oc2ccccc12",
+    "O=c1cc(-c2cccc(O)c2)oc2cc(O)ccc12"
+   ],
+   "new_top5": [
+    "O=c1cc(O)cc2oc(-c3ccc(O)cc3)ccc1-2",
+    "O=c1c(-c2ccc(O)cc2)coc2cc(O)ccc12",
+    "O=c1cc(-c2ccc(O)cc2)oc2cc(O)ccc12",
+    "O=c1cc(-c2ccccc2)oc2cc(O)cc(O)c12",
+    "O=c1cc(-c2cccc(O)c2)oc2cc(O)ccc12"
+   ],
+   "cls": "skeletal",
+   "sel_rank": 3
+  },
+  "STRAT-restored list kept": {
+   "tag": "v1",
+   "molecule_id": "m_033233",
+   "list_unchanged": true,
+   "sel_rank": 4,
+   "cls": "different formula"
+  }
+ },
+ "synthetic": {
+  "store missing": true,
+  "leader NaN": true,
+  "all challengers missing": true,
+  "tie -> better rank, equal to leader -> no promote": true,
+  "rank-5+ ignored, tie to better rank": true,
+  "unparsable pick -> kept": true,
+  "same key as leader skipped": true,
+  "pick at rank 5 shifts ranks 1-4, rank 6 unchanged": true
+ }
+}
