@@ -24,19 +24,25 @@ RDLogger.DisableLog('rdApp.*')
 D = '/home/user/data'
 
 
+def gscaf(m):
+    try:
+        return Chem.MolToSmiles(MurckoScaffold.MakeScaffoldGeneric(MurckoScaffold.GetScaffoldForMol(m)))
+    except Exception:                                     # hypervalent generic scaffolds: fall back to plain Murcko
+        return 'murcko:' + Chem.MolToSmiles(MurckoScaffold.GetScaffoldForMol(m))
+
+
 def kind(a, b):
     ma, mb = Chem.MolFromSmiles(a), Chem.MolFromSmiles(b)
     fa, fb = rdMolDescriptors.CalcMolFormula(ma), rdMolDescriptors.CalcMolFormula(mb)
     if fa != fb:
         return 'different formula'
-    ga = Chem.MolToSmiles(MurckoScaffold.MakeScaffoldGeneric(MurckoScaffold.GetScaffoldForMol(ma)))
-    gb = Chem.MolToSmiles(MurckoScaffold.MakeScaffoldGeneric(MurckoScaffold.GetScaffoldForMol(mb)))
+    ga, gb = gscaf(ma), gscaf(mb)
     return 'positional' if ga == gb else 'skeletal'
 
 
 def scaffold(s):
     m = Chem.MolFromSmiles(s)
-    return Chem.MolToSmiles(MurckoScaffold.MakeScaffoldGeneric(MurckoScaffold.GetScaffoldForMol(m))) if m else None
+    return gscaf(m) if m else None
 
 
 def main():
@@ -65,10 +71,10 @@ def main():
                              truth_scaf=scaffold(lst[r0 - 1]) if (sel_ok and r0) else None))
     R = pd.DataFrame(rows).merge(opp, on=['tag', 'molecule_id'], how='left')
     R.to_csv(f'{D}/tf/eval.csv', index=False)
-    R['recov'] = R['cat'] == 'r2_5'; R['corr'] = R['cat'] == 'r1'
+    R['recov'] = R['cat'] == 'r2_5'; R['is_corr'] = R['cat'] == 'r1'
 
     def summ(x, N):
-        rec, cor = x[x.recov], x[x.corr]
+        rec, cor = x[x.recov], x[x.is_corr]
         return pd.Series(dict(
             n=len(x), recov=len(rec), sel_truth=int(rec.sel_ok.sum()), promoted_truth=int((rec.sel_ok & rec.promote).sum()),
             correct_leaders=len(cor), displaced=int(cor.promote.sum()), promotions=int(x.promote.sum()),
@@ -98,14 +104,14 @@ def main():
     for title, x in (('NP', Rr[Rr.np_ == True]), ('all', Rr)):
         p = x[x.promote]
         t = p.groupby(['method', 'kind']).agg(n=('d_rr', 'size'), truth_promoted=('sel_ok', 'sum'),
-                                              displaced_correct=('corr', 'sum'), sum_drr=('d_rr', 'sum'))
+                                              displaced_correct=('is_corr', 'sum'), sum_drr=('d_rr', 'sum'))
         print(f'-- {title}'); print(t.round(4).to_string())
     print('\n=== truth selections on NP recoverable (real): families')
     s = Rr[(Rr.np_ == True) & Rr.recov & Rr.sel_ok]
     print(s.groupby('method').agg(n=('sel_ok', 'size'), scaffolds=('truth_scaf', 'nunique'),
                                   eawag=('srcg', lambda v: int((v == 'Eawag').sum()))).to_string())
     print('\n=== per-molecule NP recoverable / displaced (real)')
-    z = Rr[(Rr.np_ == True) & (Rr.recov | (Rr.corr & Rr.promote)) & (Rr.method != 'rank2')]
+    z = Rr[(Rr.np_ == True) & (Rr.recov | (Rr.is_corr & Rr.promote)) & (Rr.method != 'rank2')]
     print(z.pivot_table(index=['tag', 'molecule_id', 'srcg', 'cat', 'n_spec'], columns='method',
                         values='d_rr', aggfunc='sum').round(3).to_string())
 

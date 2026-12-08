@@ -846,3 +846,26 @@ built without the truth's rank, testing measured evidence (V10, fragment coverag
 - WEIZMASS: not in local snapshots. Literature: 3,540 standards / 3,308 unique structures, acquired as 177 pools of 20
   standards. Access, terms, label files and acquisition mode NOT verified: nature.com and PMC are blocked by this
   environment's network policy. Pooled acquisition means compound-spectrum assignment is inferred, a label-quality risk.
+
+## Frozen top-five replay: V10 vs fragment coverage vs CE agreement (tf_score.py frozen in 91e2275; tf_eval.py)
+Same leader + same challengers (emulated 0.526 top 5; duplicate-key challengers skipped). Preferred challenger = best
+pooled score (tie: better rank); promote iff strictly better than the leader (CE agree: beats the leader on every one of
+>= 2 spectra, per-spectrum V10); missing leader score keeps the leader; promotion = challenger to rank 1, ranks above it
+shift down one. Rank-2 control = always pick rank 2 (selection only). Development evidence; slot saved.
+| set | method | truth selected / recoverable | truth promoted | correct leaders displaced | promotions | ΔMRR |
+| NP 147 | rank-2 control | 29/44 | - | - | 0 | 0 |
+| NP 147 | V10 | 23/44 | 15 | 18/89 | 63 | -0.0158 |
+| NP 147 | CE agree | 22/44 | 4 | 3/89 | 17 | +0.0006 |
+| NP 147 | coverage | 15/44 | 7 | 24/89 | 42 | -0.0584 |
+| NP non-Eawag 32 | rank-2 / V10 / CE / cov | 7 / 6 / 6 / 6 of 17 | V10 4, CE 0, cov 2 | V10 1, CE 0, cov 4 of 9 | | V10 +0.043, CE -0.003, cov -0.031 |
+| all 948 | rank-2 / V10 / CE / cov | 80 / 103 / 99 / 72 of 163 | V10 78, CE 27, cov 48 | V10 71, CE 19, cov 89 of 250 | V10 522, CE 134, cov 429 | V10 +0.0080, CE +0.0055, cov -0.0196 |
+Structural class of executed promotions (leader vs selected challenger), all 948, ΣΔRR: V10 positional 217 (-6.27),
+skeletal 198 (+7.97), different formula 107 (+5.85); CE 50 (-2.00) / 49 (+3.03) / 35 (+4.17); coverage 170 (-0.93) /
+171 (-11.77) / 88 (-5.87). NP: V10 positional 36 (-3.73), skeletal 23 (+0.92), formula 4 (+0.50).
+Shuffled spectra (same leader formula + adduct donors): only 68 molecules qualify (NP 13, all Eawag). On those 68:
+truth selected real/shuf/rank-2 = V10 12/7/7, CE 10/6/7, cov 8/7/7; ΔMRR real vs shuf V10 +0.012/-0.067. Too small to
+carry weight, but direction says V10's selection signal is spectrum-specific.
+Decision: on natural products no method selects the right challenger more often than the existing rank 2 (V10 23,
+CE 22, coverage 15 vs 29 of 44); the base order already holds the information these scorers add. Calibrating promotion
+has no upside for NP. Across all 948 V10 does beat rank 2 (103 vs 80) and its gains sit in skeletal/different-formula
+decisions while positional promotions lose - a post-hoc split, recorded as a hypothesis only. Nothing built; no slot.
