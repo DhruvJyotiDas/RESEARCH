@@ -869,3 +869,16 @@ Decision: on natural products no method selects the right challenger more often 
 CE 22, coverage 15 vs 29 of 44); the base order already holds the information these scorers add. Calibrating promotion
 has no upside for NP. Across all 948 V10 does beat rank 2 (103 vs 80) and its gains sit in skeletal/different-formula
 decisions while positional promotions lose - a post-hoc split, recorded as a hypothesis only. Nothing built; no slot.
+
+## Submission status + holdout check (2026-12-08)
+- Best scored: **59469723, public 0.526**, kernel dhruvjyoti/casmi26-fork-0526-h1n1 **v1** (unchanged fork of
+  jnliang e160 0524 STRAT KEEP1 6P H1N1; notebook sha256 373dbb42de22dc18..., local copy kernels/fork_0526/).
+  Next: 59317895 / 59311873 / 59313367 at 0.521.
+- "emu0526" is an offline approximation of that notebook on our panels (its V10/V9/CP/V11 within-formula fusion on
+  the 0.521 base, ICE/GL omitted). The real ordering with ICE/GL IS 59469723 (already submitted). Packaging the
+  emulation would mean a variant notebook with ICE/GL removed - a strictly reduced version, not built, not submitted.
+- Independent NP holdout: none exists. Paired benchmark 0/2,866 survive (all competition-train), LEAFBot 0/285,
+  v4 build exhausted public non-train NPs, v1/v2/v4 all inspected, WEIZMASS unverifiable (hosts blocked; pooled
+  acquisition). Size needed: per-molecule ΔRR SD of V10 promotion is 0.22 (all) / 0.26 (NP) -> ~480-670 molecules for
+  a +-0.02 MRR 95% CI, ~1,900-2,700 for +-0.01. Reranking experiment STOPPED; the skeletal/formula-restricted V10
+  rule was not evaluated (948 = development only). Base stays 59469723; slot unused.
