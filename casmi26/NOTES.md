@@ -940,3 +940,15 @@ run); XR: 400 lists, 12 scored (smoke limit), 12 picks, 10 V10 promotions, **7 p
 formula 3), 3 positional rejections, 0 errors, 1.2 s. submission.csv: 400 rows = sample IDs, 1-25 per list, no empty
 or duplicate tokens, permutation of submission_pre_xr.csv per list, the 7 reorders exactly pick -> 1 with shifts,
 proof sha256 d3e5254b... matches. Submitted kernel v2 once: **submission 59540801** (rule commit 1d85699).
+
+## What drove the +0.0146 development gain (xr_decomp.py; frozen decisions, emulated 0.526, all 948)
+Per-molecule ΔRR over 305 changed lists sums to +13.817 = +0.01457 x 948; 643 unchanged lists contribute 0. Mechanism
+reproduces every measured ΔRR (0 duplicate-key exceptions): gain (pick correct) 42 lists +25.42; loss (leader correct)
+21 lists -10.50; shift (truth at 2..k-1 pushed down one, neither leader nor pick correct) 10 lists -1.10; inert 232.
+By challenger rank: r2 87 promotions +8.00 (58 % of net; 22 gain / 6 loss); r3 72 +2.17 (10/9); r4 76 +1.17
+(5/4, 5 shifts -0.58); r5 70 +2.48 (5/2, 5 shifts -0.52).
+By class: skeletal 198 +7.97 (29/17, shifts -1.02); different formula 107 +5.85 (13/4, shift -0.08).
+Weakest cell: skeletal from rank 4, 50 promotions, net +0.17. Strongest: skeletal from rank 2, 54, +5.50.
+Panels: v1 +7.33, v2 +2.65, v4 +3.83.
+Reading: mostly a rank-2 leader swap (rank 2 vs rank 1 at 2:1+ wins); deeper picks add +5.8 net on 6 % precision
+(15 gains in 218 promotions); shifts are a small cost. Gate chosen on these lists -> optimistic.
