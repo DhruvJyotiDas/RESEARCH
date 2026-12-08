@@ -882,3 +882,35 @@ decisions while positional promotions lose - a post-hoc split, recorded as a hyp
   acquisition). Size needed: per-molecule ΔRR SD of V10 promotion is 0.22 (all) / 0.26 (NP) -> ~480-670 molecules for
   a +-0.02 MRR 95% CI, ~1,900-2,700 for +-0.01. Reranking experiment STOPPED; the skeletal/formula-restricted V10
   rule was not evaluated (948 = development only). Base stays 59469723; slot unused.
+
+## Restricted V10 rule replay (xr_rule.py frozen 1d85699 before labels; xr_eval.py) - DEVELOPMENT evidence, emulated 0.526
+Rule: frozen V10 pick (best pooled V10 among ranks 2-5, distinct key, tie -> better rank) and frozen threshold
+(pick > leader strictly); promote only if class(leader, pick) = skeletal or different formula (tf_eval.kind); no
+re-pick; pick to rank 1, ranks above it shift down one. Paired molecule bootstrap 95% CI.
+| set | rule | promotions | gained / lost / neither | ΔMRR [95% CI] |
+| all 948 | V10 unrestricted | 522 | 78 / 71 / 373 | +0.0080 [-0.0053, +0.0226] |
+| all 948 | restricted | 305 | 42 / 21 / 242 | +0.0146 [+0.0050, +0.0241] |
+| v1 (degraded) | restricted | 129 | 21 / 11 / 97 | +0.0175 [+0.0018, +0.0331] |
+| v2 | restricted | 101 | 6 / 2 / 93 | +0.0090 [-0.0020, +0.0212] (unrestricted +0.0254) |
+| v4 | restricted | 75 | 15 / 8 / 52 | +0.0163 [-0.0035, +0.0369] (unrestricted -0.0053) |
+| NP 147 | restricted | 27 | 8 / 5 / 14 | +0.0096 [-0.0153, +0.0368] (unrestricted -0.0158) |
+| NP non-Eawag 32 | restricted | 9 | 2 / 0 / 7 | +0.0339 [-0.0130, +0.0990] |
+| non-Eawag all 709 | restricted | 241 | 26 / 12 / 203 | +0.0137 [+0.0039, +0.0245] |
+By class (all): skeletal 198, 29/17, +7.97; different formula 107, 13/4, +5.85 (positional, excluded: 217, 36/50, -6.27).
+NP: skeletal 23, 7/5, +0.92; different formula 4, 1/0, +0.50.
+Sources: spread (top molecule 3 % of positive ΔRR, top 5 16 %); MassBank 2611 Eawag +3.58, MSnLib-pos +3.27, MUI +2.62,
+NEXUS +1.50, mbh Eawag +0.50; losses GNPS-LIBRARY -1.17 and singletons. Not one family.
+Caveat: the class gate was chosen after seeing these 948 lists, so the CIs overstate certainty. Decision: GAINS on
+development, not concentrated -> RETAINED FROZEN (xr_rule.py @1d85699) for an external check. Not submitted.
+
+## External deposit: plant metabolite mzVault library (Zenodo 10.5281/zenodo.6916522; GNPS MSV000090829)
+zenodo.org added to the environment allowlist (user-approved). File MD5 993ad3bf4fa6f24b4547b999893f57b2 verified;
+CC BY 4.0. Parsed read-only (sqlite): 506 compounds, 1,897 spectra, all Thermo Q Exactive (Plus/HF) Orbitrap, HCD,
+CE 20-80, +/- ESI. Not timsTOF / Q-TOF. Not present as a library in the local GNPS snapshots.
+Filters (distinct competition keys): 506 -> 433 with a structure (73 name-only, 64 with PubChem IDs; unresolved,
+PubChem not reachable) -> 419 keys -> not in competition train 24 (395 overlap = KNOWN checkpoint-training exposure
+for V9/V10/V11/CP) -> not MassSpecGym 24 (335 overlap; known for MIST, unknown for other third-party scorers) ->
+not inspected panels 24 -> not local reference libraries 22 -> after counterion/charge normalisation **2**:
+4'-prenyloxyresveratrol (deposit SMILES is a C-prenyl stilbene) and "l-canavanine" (deposit SMILES CC(=N)NOCC...,
+methyl instead of amino: structure label error). Reserved before any model run:
+data/ext_zen6916522/survivors_parent.csv. Far below the ~500 molecules needed; Orbitrap acquisition. No holdout.
