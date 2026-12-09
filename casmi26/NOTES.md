@@ -1117,3 +1117,8 @@ so, a 10x discordance ratio leaves no room: the small model is not complementary
 Decision: the pilot fails its gate. No frozen deployment evaluation, no 37-case or reference-present runs for this model.
 A fair re-test would need a V10-unseen pair set (e.g. pairs whose both structures are outside V10's training split), which is
 not available; the v4 panel itself (structures absent from train) is the only clean ground, and it is too small for training.
+- Commit run of the fork COMPLETE ~12:19 UTC (visible = dry run): e160 applied on the 12 smoke molecules; c2 arm a: 1 ICE-blind
+  list, no isomer, 0 fired, submission.csv unchanged (fallback_unchanged). Proof sha256 02d82175…; the top-level submission.csv
+  could not be listed (output has ~1,700 files, API 429), but c2_real_dryrun.csv has the identical sha256 and was validated:
+  400 rows = sample ids exactly once, 1-25 candidates, no empty tokens.
+- Submitted once: **59603073** (2026-12-09 13:14 UTC, kernel dhruvjyoti/casmi26-fork-0531-swap v1). Baseline stays 59469723 (0.526).
