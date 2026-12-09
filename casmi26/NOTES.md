@@ -1122,3 +1122,8 @@ not available; the v4 panel itself (structures absent from train) is the only cl
   could not be listed (output has ~1,700 files, API 429), but c2_real_dryrun.csv has the identical sha256 and was validated:
   400 rows = sample ids exactly once, 1-25 candidates, no empty tokens.
 - Submitted once: **59603073** (2026-12-09 13:14 UTC, kernel dhruvjyoti/casmi26-fork-0531-swap v1). Baseline stays 59469723 (0.526).
+- **Scored: 59603073 public 0.531** (COMPLETE, seen at the 21:18 UTC check; still PENDING at 19:17, so hidden rerun + scoring took
+  6-8 h). Reproduces sanpier's 0.531 exactly. Δ vs 59469723 (0.526) = **+0.005**. New confirmed best = 59603073.
+  Attribution caution: the fork differs from our 0.526 in more than the swap (TOP_NEIGHBOURS 12 vs 8, 4/4 swap rule), and the
+  replay of the swap alone on our 0.526 v4 lists was ΔMRR −0.0021 (7 swaps, +1/−2 leaders). So the +0.005 should not be credited
+  to the C2 swap without a single-factor test (e.g. nb12 without swap); on the public split, 0.005 is ~2 molecules of MRR mass.
