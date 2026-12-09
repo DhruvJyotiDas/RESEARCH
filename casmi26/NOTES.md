@@ -1093,3 +1093,27 @@ m_e71150 1->2 (losses; both had the smallest agreed margins, 0.010 and 0.007). T
 Correct leaders +1/-2; MRR 0.4800 -> 0.4778, ΔMRR -0.0021 on the whole panel.
 Reading: on v4 the ICE-blind pool is 21/235 (9%); 0.531's +0.004 is about half a public molecule net, so neither result is
 statistically distinguishable from zero. The library guard never binds on v4's blind lists. Low-margin fires are the losers here.
+
+## Measured-isomer A/B pilot (research; separate from the 0.531 reproduction; no submission)
+iso/iso_ab.py (stages data/resplit/train/v10/report; report copied to iso/ab_report.json).
+Pairs: positional + group-swap families (same generic scaffold), 96,606 pairs at the shared condition with most replicates;
+skeletal pairs dropped (union-find over scaffolds chained them into one group holding 77% of pairs; 1 v4 truth).
+Split by generic scaffold (structures and replicate spectra never cross folds): train 36,522 / val 6,423 / test 32,523
+(20% of cyclic scaffold groups) + test_acyclic 21,138 (the empty-scaffold group, never trained on, reported apart).
+Model: antisymmetric rank-32 bilinear <U x, V (phi1-phi2)> + w.(phi1-phi2); x = 1-Da fragment + neutral-loss bins,
+phi = Morgan r2 counts + fr_* counts; AdamW wd 3e-4, early stop on val; candidate order randomised.
+| A/B test (spectrum of A, then of B, same 2 candidates) | pairs | acc | both-correct |
+|---|---|---|---|
+| model, cyclic test | 32,523 | 0.668 | 40.6% |
+| shuffled-spectra control, cyclic test | 32,523 | 0.496 | 6.7% (advantage destroyed) |
+| model, acyclic held-out | 21,138 | 0.480 | 21.5% (below chance: no transfer) |
+| model, V10 subsample (seeded 1,500; 1,492 scored) | 1,492 | 0.687 | 42.9% |
+| **V10 (CPU port), same subsample** | 1,492 | **0.877** | **78.3%** |
+| ↳ positional: model / V10 | 289 | 0.573 / 0.728 | 22.5% / 53.6% |
+| ↳ group-swap: model / V10 | 1,203 | 0.715 / 0.913 | 47.8% / 84.2% |
+Paired both-correct: model only 59, V10 only 587.
+Caveat: V10 was trained on competition train spectra, probably including these pairs, so its numbers are optimistic. Even
+so, a 10x discordance ratio leaves no room: the small model is not complementary to V10 on measured isomers.
+Decision: the pilot fails its gate. No frozen deployment evaluation, no 37-case or reference-present runs for this model.
+A fair re-test would need a V10-unseen pair set (e.g. pairs whose both structures are outside V10's training split), which is
+not available; the v4 panel itself (structures absent from train) is the only clean ground, and it is too small for training.
