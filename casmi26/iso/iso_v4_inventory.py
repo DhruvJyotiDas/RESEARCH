@@ -25,7 +25,7 @@ MIN_PAIRS, MIN_SCAF = 30, 5
 
 def main():
     S = pd.read_csv(f'{O}/submission.csv', dtype=str, keep_default_na=False)
-    fin = {m: [t for t in re.split('[; ]', v) if t] for m, v in zip(S.molecule_id, S.smiles)}
+    fin = {m: da.split(v) for m, v in zip(S.molecule_id, S.smiles)}
     P = pd.read_parquet(f'{D}/pairs.parquet')
     fam = P.groupby('family').agg(pairs=('ik_a', 'size'), scaf=('scaf_a', 'nunique'))
     cov = set(fam[(fam.pairs >= MIN_PAIRS) & (fam.scaf >= MIN_SCAF)].index)
@@ -64,7 +64,7 @@ def main():
                     eligible_lists=len(el), recoverable_truths=len(rt), correct_leaders_exposed=sum(lead_ok[m] for m in el),
                     max_dMRR=round(sum(1 - 1 / tr[m] for m in rt) / N, 4))
     C = V[V.covered]
-    out = [row('ALL covered', C)]
+    out = [row('ALL covered', C), row('RECURRING (positional|group-swap|skeletal)', C[~C.family.str.startswith('skeletal+fg:')])]
     for rel in ('positional', 'group-swap', 'skeletal', 'skeletal+fg'):
         out.append(row(rel, C[C.family.str.startswith(rel + ':')]))
     top = C.groupby('family').molecule_id.nunique().sort_values(ascending=False)
@@ -82,6 +82,11 @@ def main():
                 correct_leaders_with_same_formula_challenger=sum(lead_ok[m] for m in set(sf.molecule_id)),
                 oracle_all_recoverable_dMRR=round(sum(1 - 1 / r for r in rec.values()) / N, 4),
                 MIN_PAIRS=MIN_PAIRS, MIN_SCAF=MIN_SCAF)
+    for r_ in out[:2]:
+        # break-even: a flip of a correct leader costs ~0.5/N (truth 1->2); recovering truth r gains (1-1/r)/N
+        g = r_['max_dMRR'] * N
+        r_['breakeven_q_at_p50'] = round(0.5 * g / (0.5 * r_['correct_leaders_exposed']), 3) if r_['correct_leaders_exposed'] else None
+    summ['breakeven'] = {r_['slice']: r_['breakeven_q_at_p50'] for r_ in out[:2]}
     json.dump(summ, open(f'{D}/v4_opportunity_summary.json', 'w'), indent=1)
     print(json.dumps(summ))
 

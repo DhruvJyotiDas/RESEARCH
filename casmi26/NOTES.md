@@ -1033,3 +1033,32 @@ not a crash).
 Top-25 membership: +1 = m_39c78d, AN2 inserted an analog at rank 2 that is the truth (absent -> 2; the scored set had 26
 entries, the 25th was dropped). AN2: 20 eligible, 10 chosen, 4 inserted, 2 moved. No other membership change.
 STRAT then restores the pre-overlay snapshot for its weak group, which brings leaders back to 94.
+
+## Measured-isomer pilot: opportunity table (exact v4 final lists, label-free inventory first)
+Training pairs (iso/iso_pairs.py): permitted train spectra, condition = instrument family|adduct|10-eV CE bin. v4 truths
+were already absent from train at ik14 (0 spectra removed) and are also excluded by official key. 275,810 structures,
+1.40M structure-conditions. 14.4M same-formula same-condition pairs (with condition repeats); 3.65M distinct structure
+pairs (sampled in groups >60). Median min_spec per pair = 2, so the pairs are thin per condition.
+Family = generic-Murcko relation + differing RDKit fr_* counts (iso/iso_struct.py). 97% of pairs are skeletal+fg:
+different scaffold plus several group changes, i.e. "any isomer", not a recurring difference. Reported separately.
+Inventory (iso/iso_v4_inventory.py; written to data/iso/v4_pairs.parquet before labels are read): 938 leader-challenger
+pairs at ranks 2-5 with a distinct official key; 668 same-formula across 198 lists. Covered = family has >=30 train pairs
+over >=5 scaffold groups.
+
+| slice | train pairs | held-out scaffold groups | families | eligible v4 lists | recoverable truths (of 39) | correct leaders exposed (of 94) | max ΔMRR (oracle) |
+|---|---|---|---|---|---|---|---|
+| all covered | 2,776,469 | 35,839 | 161 | 194 | 29 | 80 | 0.0718 |
+| recurring only (positional / group-swap / skeletal) | 79,911 | 6,727 | 51 | 119 | 21 | 49 | 0.0530 |
+| positional (same scaffold, same groups) | 29,485 | 3,198 | 1 | 61 | 11 | 26 | 0.0273 |
+| group-swap (same scaffold) | 35,966 | 2,089 | 49 | 91 | 9 | 35 | 0.0236 |
+| skeletal (scaffold differs, same groups) | 14,460 | 4,243 | 1 | 12 | 1 | 8 | 0.0021 |
+| skeletal+fg (catch-all) | 2,696,558 | 35,361 | 110 | 141 | 8 | 63 | 0.0188 |
+
+Of the 39 recoverable answers: 31 are same-formula with the leader, 29 covered, 8 differ in formula (out of scope).
+All 39 recovered = 0.0972. Largest single family is positional (11 truths, 0.027). Rows overlap across slices per list.
+Break-even (one flipped correct leader ≈ -0.5/235; truth at r gains (1-1/r)/235): at a 50% hit rate on recoverable
+truths, the rule must flip fewer than 21% (all covered) / 25% (recurring) of the exposed correct leaders. Illustrative:
+recurring, hit 50%, false flip 10% -> ~+0.016.
+Decision: the ceiling (0.053 recurring) justifies the small regularized model and the held-out A/B gate. It does not
+justify a large training run: the exposure ratio (49 correct leaders vs 21 truths) means deployment value hinges on
+false-flip rate, which only the A/B both-correct count and the shuffled-spectra control can establish.
