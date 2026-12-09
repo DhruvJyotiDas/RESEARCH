@@ -1019,3 +1019,17 @@ F. Emulator (emu_lists v4 = fork_order on the earlier ABL1 base + CPU scores) vs
    75. Cause is mainly the input: ABL1 base vs this run's real fusion input agree on the top 5 in 123 and on the top
    25 in only 14; emulator vs real post-fusion all-five 124. => Prior emulated top-5 diagnostics (tf_score, xr_rule,
    xr_decomp) are NOT reusable as statements about the real pipeline; the real-run trace above replaces them.
+
+## Stage-boundary finding: 'before fusion' -> 'after fusion' on v4 (exact traces; not a defect)
+The two snapshots bracket THREE operations inside cell 36 (e160), not one rank-1-locked reorder:
+submission_pre_e160.csv (cell 36 input) -> [step 4 formula consensus, lock_r1=False, w_spec=0 (prior-only: formula
+vote over the top 10 + citation/LOTUS/source priors; the computed V10/V9/CP z-sum is not used)] -> [step 4.5 AN2 analog
+rank-2 insert, rank 1 untouched] -> [step 6 6P fusion, KEEP1, ranks 2-25] -> submission_post_e160.csv.
+Leaders: FC moved rank 1 in 13 lists (audit fc_r1_moved 13; 6P moved 0). Correct leaders lost 4 (m_1ecf5d, m_22dcb4,
+m_ac5f4f, m_ced62a: truth 1 -> 2), gained 2 (m_41d59e, m_4fb86c: 2 -> 1) -> 94 -> 92. The other 7 moves have a wrong leader
+either way. 3 of the 13 have library_max >= 0.825: cell 36 computes _lib_protected_mids (37 molecules, audited as
+n_lib_protected) but never uses it, so FC is not library-guarded (upstream design: _FORCE_LOCK_R1 False; dead variable,
+not a crash).
+Top-25 membership: +1 = m_39c78d, AN2 inserted an analog at rank 2 that is the truth (absent -> 2; the scored set had 26
+entries, the 25th was dropped). AN2: 20 eligible, 10 chosen, 4 inserted, 2 moved. No other membership change.
+STRAT then restores the pre-overlay snapshot for its weak group, which brings leaders back to 94.
