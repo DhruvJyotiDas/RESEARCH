@@ -964,3 +964,31 @@ are not library-matched in the same way, so the dev evidence likely measured a d
 test. Also: the real final order already contains V10 (0.22-0.48 weight in the ranks 2-25 fusion) plus ICE/GL/STRAT,
 so the emulated order is not the order the rule acted on. Neither cause can be separated on the public board without
 another submission.
+
+## Post-mortem audit of 59540801 on the visible commit run (xr_vis_audit.py; SMOKE RUN: 12 scored of 400) - CLOSED
+Labels: visible test = training examples (data/smoke_run/labels.csv); official key + heavy-atom gate.
+**1. The 7 real promotions** (all library_max = 1.0, all non-weak -> STRAT restored none; STRAT changed 0 lists in the
+commit run):
+| molecule | class, from rank | truth old -> new | old leader correct | ΔRR |
+| m_005e53 | skeletal, 3 | absent | no | 0 |
+| m_01e922 | skeletal, 2 | absent | no | 0 |
+| m_0259d4 | skeletal, 3 | absent | no | 0 |
+| m_02d188 | diff formula, 4 | absent | no | 0 |
+| m_0318b5 | diff formula, 4 | 4 -> 1 (pick correct) | no | +0.75 |
+| m_068354 | skeletal, 3 | absent | no | 0 |
+| m_06e13d | diff formula, 4 | 11 -> 11 | no | 0 |
+Exposure: 7/7 promotions on library-matched (library_max 1.0) lists. Damage: **0 correct leaders displaced**; 1 gain;
+sum ΔRR +0.75 (+0.0019 over 400). None of the 12 leaders is correct (truth absent from 9 of 12 lists), so on the
+visible run library_max = 1.0 did not mean a correct leader. The "library-matched leaders were overridden" lead from
+the result entry is NOT supported by visible data; it remains untested on the hidden set (visible run cannot show it).
+The visible run cannot explain the -0.033 public drop: it moved MRR in the other direction on its 12 lists.
+**2. Emulation fidelity, same 12 molecules** (emulated = fork_order on the real fusion input submission_pre_e160.csv
+with CPU V10/V9/CP/V11; frozen rule on its top 5; vs the notebook's real final list and real XR decision):
+leader differs 1/12; challenger SET at ranks 2-5 differs 10/12 (mean 2.83 of 4 shared); challenger order differs
+11/12; promote/no-promote differs 2/12 (7 vs 7 promotions, different molecules); rank-1 winner after the rule differs
+4/12. Scores are not the cause: notebook vs CPU V10 of the leader agree within 6e-4 on all 12. The divergence is in
+the ORDER the rule acts on (ICE/GL fusion terms, later stages), which the emulation omits. On m_0318b5 the emulated
+list has the truth at 10 (real 4) and misses the real gain.
+Reading: the development replay evaluated the rule on a materially different top 5 (one in three winners differ on
+fixed molecules), so the +0.0146 was not a measurement of the rule the notebook ran. 12 molecules: diagnostic only.
+**Audit closed. Baseline for future experiments: 59469723 (notebook v1, public 0.526).**
