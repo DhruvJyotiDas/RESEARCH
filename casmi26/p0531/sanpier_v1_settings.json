@@ -1,0 +1,156 @@
+{
+ "dockerImageVersionId": 31523,
+ "dataSources": [
+  {
+   "sourceId": 143318,
+   "databundleVersionId": 20806329,
+   "mountSlug": "competitions/enveda-CASMI26-molecule-id-mass-spectra"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 19749666,
+   "datasetId": 12067949,
+   "mountSlug": "datasets/samartalwar/casmi-2026-spectral-library-massbankharmonized"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21146315,
+   "datasetId": 12807110,
+   "mountSlug": "datasets/sanpier/casmi-spectrum-model-v1"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21911692,
+   "datasetId": 13212649,
+   "mountSlug": "datasets/taeyangg4/casmi26-extlib-gnps-full"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21057797,
+   "datasetId": 12294307,
+   "mountSlug": "datasets/dmitriigluzdov/casmi26-fold-safe-fpnet"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 22161749,
+   "datasetId": 13341221,
+   "mountSlug": "datasets/taeyangg4/casmi26-fr3to25-clean"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21147023,
+   "datasetId": 12286675,
+   "mountSlug": "datasets/dmitriigluzdov/casmi26-natural-product-knowledge-table"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21021253,
+   "datasetId": 12288074,
+   "mountSlug": "datasets/dmitriigluzdov/casmi26-natural-product-panel-benchmark"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21320784,
+   "datasetId": 12284543,
+   "mountSlug": "datasets/dmitriigluzdov/casmi26-pubchem-popularity-prior"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21343139,
+   "datasetId": 12249083,
+   "mountSlug": "datasets/dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 23332403,
+   "datasetId": 13946123,
+   "mountSlug": "datasets/jnliang/casmi26-scorer-v10-fwdfrag"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 23361588,
+   "datasetId": 13961750,
+   "mountSlug": "datasets/jnliang/casmi26-scorer-v11-isomercross"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21575357,
+   "datasetId": 13034914,
+   "mountSlug": "datasets/bgunshui/casmi26-scorer-v2-model"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 23184406,
+   "datasetId": 13863201,
+   "mountSlug": "datasets/jnliang/casmi26-scorer-v7-crossphys"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 23179485,
+   "datasetId": 13854853,
+   "mountSlug": "datasets/jnliang/casmi26-scorer-v7-xinst"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21853724,
+   "datasetId": 13181051,
+   "mountSlug": "datasets/ishankarnick/casmi-scorer-x1full"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21936246,
+   "datasetId": 13224901,
+   "mountSlug": "datasets/ishankarnick/casmi26-vt0"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21948928,
+   "datasetId": 13229779,
+   "mountSlug": "datasets/ishankarnick/casmi26-vtlp"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 22924944,
+   "datasetId": 13729463,
+   "mountSlug": "datasets/ishankarnick/casmi26-vtpid"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 20090231,
+   "datasetId": 12248560,
+   "mountSlug": "datasets/ahmedberatozer/casmi26-glacier"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 20016725,
+   "datasetId": 12205763,
+   "mountSlug": "datasets/ahmedberatozer/casmi26-iceberg"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 23222573,
+   "datasetId": 13882869,
+   "mountSlug": "datasets/jnliang/casmi26-scorer-v9-fwdfrag"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 21177404,
+   "datasetId": 12823240,
+   "mountSlug": "datasets/sanpier/catalogue-experiment-saner"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_DATASET_VERSION",
+   "sourceId": 19518628,
+   "datasetId": 11951175,
+   "mountSlug": "datasets/metric/rdkit-2026-3-3-wheel"
+  },
+  {
+   "sourceType": "DATA_SOURCE_TYPE_KERNEL_VERSION",
+   "sourceId": 366017954,
+   "mountSlug": "notebooks/popwenman/casmi26-scorer-train-v80"
+  }
+ ],
+ "sourceType": "EDITOR_TYPE_NOTEBOOK",
+ "language": "LANGUAGE_PYTHON",
+ "accelerator": "NVIDIA_TESLA_T4"
+}

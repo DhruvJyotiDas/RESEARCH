@@ -1062,3 +1062,34 @@ recurring, hit 50%, false flip 10% -> ~+0.016.
 Decision: the ceiling (0.053 recurring) justifies the small regularized model and the held-out A/B gate. It does not
 justify a large training run: the exposure ratio (49 correct leaders vs 21 truths) means deployment value hinges on
 false-flip rate, which only the A/B both-correct count and the shuffled-spectra control can establish.
+
+## 0.531 reproduction (sanpier/casmi26-lb-0-531-neural-rank-1-swap)
+- Scored version = v1: kernel version id 243197922, scriptVersionId (run) 379153727, COMPLETE 2026-12-07 00:11 UTC.
+  v2 (version 243404244, run 379316491) is docs-only, run CANCEL_ACKNOWLEDGED; all 40 code cells hash-identical to v1.
+  Score attribution to v1 rests on the author's v2 text ("Version 1 of this notebook scored 0.531"); Kaggle does not expose
+  another user's submission score. Notebook v1 sha256 69a1ae445005887b…; 41 cells.
+- Verified in v1 code: cell 39 swap: C2_ARM='a', C2_CAP 15, C2_LIB_GUARD 0.825, agreement = raw V10, V9, CP, V11 ALL above the
+  leader (4/4), margin = min_k z_k(c)-z_k(leader) over the final top 25; rerun only (commit = dry run, guard open).
+  Cell 31 embedded analog_core.py: TOP_NEIGHBOURS = 12. (The 3-of-4 v3 "explained" notebook was not used.)
+- Inputs: v1 pinned dataset versions saved in p0531/sanpier_v1_settings.json (docker 31523, T4). Every input's lastUpdated
+  predates the v1 run (latest 2026-12-03), so the current versions a push resolves to are the pinned ones.
+- Fork dhruvjyoti/casmi26-fork-0531-swap v1 pushed 11:23 UTC 2026-12-09: notebook byte-identical to v1 (sha256 69a1ae44…),
+  metadata = theirs (23 datasets, kernel source popwenman/casmi26-scorer-train-v80, docker sha fc720c15…, T4, internet off), private.
+
+## REPLAY of the 0.531 swap on our 0.526 v4 candidate lists (not the 0.531 pipeline)
+Rule code executed verbatim (p0531/c2cell_v1.py, _c2_neural arm a) on rebuilt state: exact post-STRAT submission.csv,
+e160 member scores (e160_trace.parquet), library_max = max(frozen evidence, lib_best). Our lists come from the 8-neighbour
+pipeline; 0.531 uses 12. Script p0531/replay_c2_v4.py; output data/p0531/replay_c2_v4.{csv,json}.
+| condition | lists remaining |
+|---|---|
+| all v4 lists | 235 |
+| neither ICEBERG nor GLACIER scored a candidate | 21 |
+| library_max < 0.825 | 21 |
+| same-formula challenger with a different competition key | 18 |
+| all four neural scorers prefer it | 7 |
+| selected by agreed margin, cap 15 | 7 (cap does not bind) |
+Selected: challenger ranks 2,2,4,6,7,8,13. Truth in top 25 for 3 of the 7: m_59925a 2->1 (gain), m_6ecbcd 1->2 and
+m_e71150 1->2 (losses; both had the smallest agreed margins, 0.010 and 0.007). The other 4 have the truth outside the top 25.
+Correct leaders +1/-2; MRR 0.4800 -> 0.4778, ΔMRR -0.0021 on the whole panel.
+Reading: on v4 the ICE-blind pool is 21/235 (9%); 0.531's +0.004 is about half a public molecule net, so neither result is
+statistically distinguishable from zero. The library guard never binds on v4's blind lists. Low-margin fires are the losers here.
