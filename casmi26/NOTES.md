@@ -992,3 +992,30 @@ list has the truth at 10 (real 4) and misses the real gain.
 Reading: the development replay evaluated the rule on a materially different top 5 (one in three winners differ on
 fixed molecules), so the +0.0146 was not a measurement of the rule the notebook ran. 12 molecules: diagnostic only.
 **Audit closed. Baseline for future experiments: 59469723 (notebook v1, public 0.526).**
+
+## Unchanged 0.526 notebook v1 on labelled v4, full pipeline (dev panel; kernel casmi26-0526-pseudo-v4 v1; 2026-12-09)
+Build p0526/make_0526_v4.py: v1 notebook (sha 373dbb42) + pseudo-panel swap (v4) + Engine-2 empty-window fix; NO budget
+patches (original stage budgets and guards); observation-only traces (lib_best.json from frozen cell 39; e160 scorer
+dicts / fusion input / post-fusion copy). No XR cell, nothing submitted. Session ~3.3 h (03:49-07:10 UTC).
+Outputs: /home/user/kaggle_out/p0526_v4; analysis p0526/eval_0526_v4.py -> data/p0526_v4/report.json.
+A. Full scorer path: IS_RERUN true, 235/235 eligible molecules entered e160 (smoke limit lifted); V10/V9/CP/V11 235/235;
+   ICE 210, GL 212 (the rest have no scorable isomer group); fused pos 214 / neg 21; FC changed 221 (r1 moved 13);
+   6P reranked 230 (r1 moved 0, KEEP1); errors 0; 5.7 h session left at e160.
+B. Stages: every audit json 'applied'; Engine 2 235 entries, 0 zero-candidate fallbacks; no budget/session-guard skip, no
+   traceback. 'CLAW STAGE HEALTH | ICE NOT RUN | GL NOT RUN' is a default label only overwritten on FAILURE (frozen cell
+   41; BASE_ICE False) -> not a fallback (CLAW scored ice 210 / gl 208; same line in the earlier v4 run). E006 ICE
+   fallback rows 2 (by design); one 'BUNDLE FALLBACK candidates 1' line in bootstrap.
+C. Replay: fusion rebuilt from the saved fusion input + saved scores with the run's own gl_fuse = post-fusion lists
+   235/235 exact; post-fusion == pre-STRAT 235/235; STRAT replay (weak 115, changed 114) = final 235/235 exact.
+D. Metrics (official key, MRR@25, n 235): final **0.4800, top1 94, r@5 133, r@25 158**; pre-STRAT = post-fusion 0.4792
+   92/133/159; pre-fusion 0.4732 94/127/158; earlier V66AG v4 base (ABL1) 0.4686 92/130/158.
+E. Library match: no v4 molecule reaches 1.0 (max 0.981; by construction the panel structures' own spectra are removed
+   from train/extlib). For library_max >= 0.825 (37 molecules): the earning reference candidate is recorded for all 37
+   (score consistent 37/37); it matches the label 0/37; it sits at final rank 1 in 29, rank 2 in 3, outside 25 in 5;
+   truth at rank 1 in 1/37. On this panel a strong library score names a wrong structure that the pipeline then leads
+   with. Caveat: that is forced by the exclusion; on the hidden test the true reference may be in the library.
+F. Emulator (emu_lists v4 = fork_order on the earlier ABL1 base + CPU scores) vs real final, same 235 molecules:
+   leader agrees 230; leader AND the same four challengers (ranks 2-5 as a set) **116/235 (49 %)**; exact ranks 1-5
+   75. Cause is mainly the input: ABL1 base vs this run's real fusion input agree on the top 5 in 123 and on the top
+   25 in only 14; emulator vs real post-fusion all-five 124. => Prior emulated top-5 diagnostics (tf_score, xr_rule,
+   xr_decomp) are NOT reusable as statements about the real pipeline; the real-run trace above replaces them.
